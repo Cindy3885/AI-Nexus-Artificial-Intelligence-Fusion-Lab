@@ -42,31 +42,87 @@ function showError(message) {
   results.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
+function createResponseCard(provider, member) {
+  const card = document.createElement("article");
+  card.className = "response-card";
+
+  const role = document.createElement("div");
+  role.className = "role";
+  role.textContent = `${provider} · ${member.role}`;
+
+  const heading = document.createElement("h3");
+  heading.textContent = member.title;
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = member.response;
+
+  card.append(role, heading, paragraph);
+
+  return card;
+}
+
 function renderCouncil(data) {
   responseGrid.replaceChildren();
 
-  data.perspectives.forEach((member) => {
-    const card = document.createElement("article");
-    card.className = "response-card";
+  const verdicts = [];
 
-    const role = document.createElement("div");
-    role.className = "role";
-    role.textContent = member.role;
+  data.models.forEach((model) => {
+    if (model.status === "success") {
+      model.perspectives.forEach((member) => {
+        responseGrid.append(
+          createResponseCard(model.provider, member)
+        );
+      });
 
-    const heading = document.createElement("h3");
-    heading.textContent = member.title;
+      verdicts.push({
+        provider: model.provider,
+        title: model.verdict.title,
+        copy: model.verdict.copy
+      });
 
-    const paragraph = document.createElement("p");
-    paragraph.textContent = member.response;
+    } else {
+      const card = document.createElement("article");
+      card.className = "response-card";
 
-    card.append(role, heading, paragraph);
-    responseGrid.append(card);
+      const role = document.createElement("div");
+      role.className = "role";
+      role.textContent = model.provider;
+
+      const heading = document.createElement("h3");
+      heading.textContent = "Connection unavailable";
+
+      const paragraph = document.createElement("p");
+      paragraph.textContent =
+        model.error || "This provider could not respond.";
+
+      card.append(role, heading, paragraph);
+      responseGrid.append(card);
+    }
   });
 
-  verdictTitle.textContent = data.verdict.title;
-  verdictCopy.textContent = data.verdict.copy;
+  verdictTitle.textContent = "THREE MODELS. INDEPENDENT VERDICTS.";
 
-  consensus.textContent = "1 Groq AI model · 3 perspectives";
+  verdictCopy.replaceChildren();
+
+  verdicts.forEach((item) => {
+    const heading = document.createElement("strong");
+    heading.textContent = `${item.provider} — ${item.title}`;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = item.copy;
+    paragraph.style.marginTop = "7px";
+    paragraph.style.marginBottom = "18px";
+
+    verdictCopy.append(heading, paragraph);
+  });
+
+  if (verdicts.length === 0) {
+    verdictCopy.textContent =
+      "No provider returned a usable verdict.";
+  }
+
+  consensus.textContent =
+    `${data.successful} of ${data.total} independent AI models responded`;
 
   results.classList.remove("hidden");
   results.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -88,12 +144,14 @@ async function askCouncil() {
   }
 
   setButtonState(true);
-
   results.classList.add("hidden");
 
   try {
     const controller = new AbortController();
-    const timeout = setTimeout(() => controller.abort(), 30_000);
+    const timeout = setTimeout(
+      () => controller.abort(),
+      55_000
+    );
 
     let response;
 
@@ -119,9 +177,8 @@ async function askCouncil() {
     }
 
     if (
-      !Array.isArray(data.perspectives) ||
-      data.perspectives.length !== 3 ||
-      !data.verdict
+      !Array.isArray(data.models) ||
+      typeof data.successful !== "number"
     ) {
       throw new Error("The Council returned an incomplete response.");
     }
@@ -144,7 +201,8 @@ async function askCouncil() {
 
 // Character counter
 questionInput.addEventListener("input", () => {
-  charCount.textContent = `${questionInput.value.length} / ${MAX_QUESTION_LENGTH}`;
+  charCount.textContent =
+    `${questionInput.value.length} / ${MAX_QUESTION_LENGTH}`;
 });
 
 // Ask button
@@ -161,8 +219,10 @@ questionInput.addEventListener("keydown", (event) => {
 document.querySelectorAll(".suggestion").forEach((button) => {
   button.addEventListener("click", () => {
     questionInput.value = button.textContent.trim();
+
     charCount.textContent =
       `${questionInput.value.length} / ${MAX_QUESTION_LENGTH}`;
+
     questionInput.focus();
   });
 });
