@@ -1,4 +1,4 @@
-# AI Nexus — Artificial Intelligence Fusion Lab
+# AI Nexus — Artificial Intelligence Fusion Lab (IN PROGRESS)
 
 **One mission. Multiple models. Connected intelligence.**
 
