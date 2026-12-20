@@ -1,7 +1,201 @@
-const questionInput=document.querySelector('#question'),askButton=document.querySelector('#ask-button'),charCount=document.querySelector('#char-count'),results=document.querySelector('#results'),responseGrid=document.querySelector('#response-grid'),verdictTitle=document.querySelector('#verdict-title'),verdictCopy=document.querySelector('#verdict-copy'),consensus=document.querySelector('#consensus');
-const council=[{name:'THE OPTIMIST',title:'Claude-ish energy',lines:['There may be a surprisingly thoughtful case for this. Let’s not dismiss the idea before giving it a fair hearing.','I can see the appeal. With a little planning, this could be a perfectly reasonable adventure.','An unconventional choice, certainly. But unconventional does not automatically mean unwise.']},{name:'THE PRACTICAL ONE',title:'GPT-ish energy',lines:['Before committing, consider the cost, the logistics and whether future-you will be pleased with this decision.','Interesting proposition. I recommend a small experiment before making any irreversible commitments.','Let’s separate the excitement from the practicalities. Both deserve a seat at the table.']},{name:'THE WILD CARD',title:'Grok-ish energy',lines:['Honestly? Life is short. Just don’t finance this decision with money you don’t have.','This is either the beginning of a great story or a very educational mistake. Possibly both.','I respect the chaos. I would, however, suggest a backup plan and snacks.']}];
-const verdicts=[['THE COUNCIL SAYS: PROBABLY YES.','The panel detects potential, enthusiasm and a manageable amount of chaos. Start small, keep your common sense nearby, and report back.'],['THE COUNCIL SAYS: NOT YET.','The idea has merit, but the timing may be doing it absolutely no favours. Sleep on it, check the practical details, then reconsider.'],['THE COUNCIL SAYS: ABSOLUTELY NOT. (AFFECTIONATELY.)','Three imaginary experts have reviewed the situation. The consensus is that this plan needs supervision, a spreadsheet and possibly adult intervention.'],['THE COUNCIL SAYS: CHAOTICALLY POSSIBLE.','No one can explain why this might work. Nobody can prove it won’t. Proceed only if the consequences are funny and affordable.']];
-const pick=a=>a[Math.floor(Math.random()*a.length)];
-function askCouncil(){if(!questionInput.value.trim()){questionInput.focus();questionInput.placeholder='The Council requires at least one question...';return;}askButton.disabled=true;askButton.querySelector('span').textContent='Consulting the panel…';setTimeout(()=>{responseGrid.replaceChildren();council.forEach(member=>{const card=document.createElement('article');card.className='response-card';const role=document.createElement('div');role.className='role';role.textContent=member.name;const heading=document.createElement('h3');heading.textContent=member.title;const paragraph=document.createElement('p');paragraph.textContent=pick(member.lines);card.append(role,heading,paragraph);responseGrid.append(card);});const verdict=pick(verdicts);verdictTitle.textContent=verdict[0];verdictCopy.textContent=verdict[1];consensus.textContent='3 illustrative personas · 1 questionable conclusion';results.classList.remove('hidden');results.scrollIntoView({behavior:'smooth',block:'start'});askButton.disabled=false;askButton.querySelector('span').textContent='Ask the Council';},450);}
-questionInput.addEventListener('input',()=>charCount.textContent=`${questionInput.value.length} / 400`);askButton.addEventListener('click',askCouncil);questionInput.addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter')askCouncil();});document.querySelectorAll('.suggestion').forEach(b=>b.addEventListener('click',()=>{questionInput.value=b.textContent;charCount.textContent=`${questionInput.value.length} / 400`;questionInput.focus();}));document.querySelector('#ask-again').addEventListener('click',()=>{results.classList.add('hidden');questionInput.focus();document.querySelector('#council').scrollIntoView({behavior:'smooth'});});
-const menuToggle=document.querySelector('#menu-toggle'),mainNav=document.querySelector('#main-nav');menuToggle.addEventListener('click',()=>{const open=mainNav.classList.toggle('open');menuToggle.setAttribute('aria-expanded',String(open));menuToggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');});mainNav.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>{mainNav.classList.remove('open');menuToggle.setAttribute('aria-expanded','false');}));
+
+const questionInput = document.querySelector("#question");
+const askButton = document.querySelector("#ask-button");
+const charCount = document.querySelector("#char-count");
+const results = document.querySelector("#results");
+const responseGrid = document.querySelector("#response-grid");
+const verdictTitle = document.querySelector("#verdict-title");
+const verdictCopy = document.querySelector("#verdict-copy");
+const consensus = document.querySelector("#consensus");
+
+const MAX_QUESTION_LENGTH = 400;
+
+function setButtonState(loading) {
+  askButton.disabled = loading;
+  askButton.querySelector("span").textContent = loading
+    ? "Consulting the Council…"
+    : "Ask the Council";
+}
+
+function showError(message) {
+  responseGrid.replaceChildren();
+
+  const card = document.createElement("article");
+  card.className = "response-card";
+
+  const heading = document.createElement("h3");
+  heading.textContent = "The Council is temporarily unavailable.";
+
+  const paragraph = document.createElement("p");
+  paragraph.textContent = message;
+
+  card.append(heading, paragraph);
+  responseGrid.append(card);
+
+  verdictTitle.textContent = "THE COUNCIL NEEDS A MOMENT.";
+  verdictCopy.textContent =
+    "Your question is still worth asking. Please try again shortly.";
+
+  consensus.textContent = "Connection issue · No verdict generated";
+
+  results.classList.remove("hidden");
+  results.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+function renderCouncil(data) {
+  responseGrid.replaceChildren();
+
+  data.perspectives.forEach((member) => {
+    const card = document.createElement("article");
+    card.className = "response-card";
+
+    const role = document.createElement("div");
+    role.className = "role";
+    role.textContent = member.role;
+
+    const heading = document.createElement("h3");
+    heading.textContent = member.title;
+
+    const paragraph = document.createElement("p");
+    paragraph.textContent = member.response;
+
+    card.append(role, heading, paragraph);
+    responseGrid.append(card);
+  });
+
+  verdictTitle.textContent = data.verdict.title;
+  verdictCopy.textContent = data.verdict.copy;
+
+  consensus.textContent = "1 Groq AI model · 3 perspectives";
+
+  results.classList.remove("hidden");
+  results.scrollIntoView({ behavior: "smooth", block: "start" });
+}
+
+async function askCouncil() {
+  const question = questionInput.value.trim();
+
+  if (!question) {
+    questionInput.focus();
+    questionInput.placeholder =
+      "The Council requires at least one question...";
+    return;
+  }
+
+  if (question.length > MAX_QUESTION_LENGTH) {
+    showError("Please shorten your question to 400 characters or fewer.");
+    return;
+  }
+
+  setButtonState(true);
+
+  results.classList.add("hidden");
+
+  try {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30_000);
+
+    let response;
+
+    try {
+      response = await fetch("/api/council", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json"
+        },
+        body: JSON.stringify({ question }),
+        signal: controller.signal
+      });
+    } finally {
+      clearTimeout(timeout);
+    }
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      throw new Error(
+        data.error || "The Council could not process your question."
+      );
+    }
+
+    if (
+      !Array.isArray(data.perspectives) ||
+      data.perspectives.length !== 3 ||
+      !data.verdict
+    ) {
+      throw new Error("The Council returned an incomplete response.");
+    }
+
+    renderCouncil(data);
+
+  } catch (error) {
+    console.error("AI Council error:", error);
+
+    const message = error.name === "AbortError"
+      ? "The Council took too long to respond. Please try again."
+      : error.message || "A connection problem occurred. Please try again.";
+
+    showError(message);
+
+  } finally {
+    setButtonState(false);
+  }
+}
+
+// Character counter
+questionInput.addEventListener("input", () => {
+  charCount.textContent = `${questionInput.value.length} / ${MAX_QUESTION_LENGTH}`;
+});
+
+// Ask button
+askButton.addEventListener("click", askCouncil);
+
+// Keyboard shortcut
+questionInput.addEventListener("keydown", (event) => {
+  if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+    askCouncil();
+  }
+});
+
+// Suggested questions
+document.querySelectorAll(".suggestion").forEach((button) => {
+  button.addEventListener("click", () => {
+    questionInput.value = button.textContent.trim();
+    charCount.textContent =
+      `${questionInput.value.length} / ${MAX_QUESTION_LENGTH}`;
+    questionInput.focus();
+  });
+});
+
+// Ask another question
+document.querySelector("#ask-again").addEventListener("click", () => {
+  results.classList.add("hidden");
+  questionInput.focus();
+
+  document.querySelector("#council").scrollIntoView({
+    behavior: "smooth",
+    block: "start"
+  });
+});
+
+// Mobile navigation
+const menuToggle = document.querySelector("#menu-toggle");
+const mainNav = document.querySelector("#main-nav");
+
+menuToggle.addEventListener("click", () => {
+  const open = mainNav.classList.toggle("open");
+
+  menuToggle.setAttribute("aria-expanded", String(open));
+  menuToggle.setAttribute(
+    "aria-label",
+    open ? "Close navigation" : "Open navigation"
+  );
+});
+
+mainNav.querySelectorAll("a").forEach((link) => {
+  link.addEventListener("click", () => {
+    mainNav.classList.remove("open");
+    menuToggle.setAttribute("aria-expanded", "false");
+    menuToggle.setAttribute("aria-label", "Open navigation");
+  });
+});
