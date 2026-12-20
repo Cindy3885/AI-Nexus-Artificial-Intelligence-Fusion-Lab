@@ -4,6 +4,7 @@
 
 AI Nexus is a lightweight AI technology showcase built around **Ask the AI Council**, a small entertainment product. Visitors submit a question and, as genuine model integrations are added, compare how different models respond before receiving a consolidated verdict.
 
+## View it here: (https://ai-nexus-artificial-intelligence-fusion-lab.cindy-swig26.workers.dev/?utm_source=chatgpt.com#) ## 
 ## Current status
 
 **Foundation stage — interface prototype.** The current website contains a local entertainment demo. It does not call live AI models; its illustrative responses are labelled accordingly. Live integrations will be added only after provider access, pricing, free limits and data practices have been checked.
