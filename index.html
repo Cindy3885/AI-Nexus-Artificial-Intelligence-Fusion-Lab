@@ -30,6 +30,7 @@
 
     <nav id="main-nav">
       <a href="#home">Overview</a>
+      <a href="#experiments">Experiments</a>
       <a href="#council">AI Council</a>
       <a href="#ecosystem">Ecosystem</a>
       <a href="#security">Security</a>
@@ -46,11 +47,11 @@
         <h1>Intelligence is better<br>when it <em>connects.</em></h1>
 
         <p class="lead">
-          A hands-on exploration of artificial intelligence — from individual models and research tools to collaborative agents, automation and responsible implementation.
+          A hands-on exploration of artificial intelligence, from individual models and research tools to collaborative agents, automation and responsible implementation.
         </p>
 
         <div class="actions">
-          <a class="primary" href="#council">Explore the first experiment <b>↗</b></a>
+          <a class="primary" href="#experiments">Explore completed experiments <b>↗</b></a>
           <a class="quiet" href="#ecosystem">Explore the lab ↓</a>
         </div>
 
@@ -110,7 +111,7 @@
         </div>
 
         <p>
-          AI Nexus brings different parts of the AI landscape into one place. Each area will grow through practical experiments, documented findings and carefully chosen integrations.
+          AI Nexus brings different parts of the AI landscape into one place. Each area grows through practical experiments, documented findings and carefully chosen integrations.
         </p>
       </div>
 
@@ -119,7 +120,7 @@
         <a class="module featured" href="#council">
           <div class="module-top">
             <span class="symbol">✳</span>
-            <span class="tag live">FIRST EXPERIMENT</span>
+            <span class="tag live">OPERATIONAL</span>
           </div>
           <h3>Ask the AI Council</h3>
           <p>
@@ -155,13 +156,14 @@
         <article class="module">
           <div class="module-top">
             <span class="symbol">⟁</span>
-            <span class="tag planned">PLANNED</span>
+            <span class="tag tested">TESTED</span>
           </div>
           <h3>Agentic AI Collaboration</h3>
           <p>
-            Investigate bounded agents, multi-step workflows, tool access and human approval.
+            Practical experiments with multi-agent collaboration, external data, workflow execution and human approval.
           </p>
-          <small>CrewAI · LangGraph · Manus · OpenHands</small>
+          <small>CrewAI · Groq · Slack · Python</small>
+          <a class="card-link" href="#experiments">View experiment evidence ↗</a>
         </article>
 
         <article class="module" id="security">
@@ -179,17 +181,198 @@
         <article class="module" id="learning">
           <div class="module-top">
             <span class="symbol">⌁</span>
-            <span class="tag planned">PLANNED</span>
+            <span class="tag tested">ACTIVE</span>
           </div>
           <h3>Learning Log</h3>
           <p>
             A practical record of experiments: what was tested, what worked, what failed and what was learned.
           </p>
           <small>Evidence over hype · Progress over claims</small>
+          <a class="card-link" href="#experiments">Read the experiment log ↗</a>
         </article>
 
       </div>
     </section>
+
+    <!-- EXPERIMENT LABORATORY -->
+    <section class="experiments" id="experiments">
+
+      <div class="section-head">
+        <div>
+          <div class="eyebrow">AGENTIC AI · EXPERIMENTS 002–004</div>
+          <h2>Built, tested<br>and <em>documented.</em></h2>
+        </div>
+
+        <p>
+          A practical record of the agentic AI experiments completed in the AI Nexus lab. Each entry documents the objective, tools, observed results and limitations.
+        </p>
+      </div>
+
+      <div class="experiment-intro">
+        <span class="experiment-intro-icon">✳</span>
+        <p>
+          These are controlled learning experiments, not claims of production-ready software. Results are reported as observed, including failures, technical constraints and areas where AI-generated output requires verification.
+        </p>
+      </div>
+
+      <div class="experiment-grid">
+
+        <!-- EXPERIMENT 002 -->
+        <article class="experiment-card">
+          <div class="experiment-card-top">
+            <span class="experiment-number">EXPERIMENT 002</span>
+            <span class="tag tested">COMPLETED</span>
+          </div>
+
+          <h3>Two-Agent Collaboration</h3>
+
+          <p class="experiment-summary">
+            Can two specialised AI agents collaborate on a business task, review each other's work and request human authorisation before proceeding?
+          </p>
+
+          <div class="experiment-meta">
+            <span>CrewAI</span>
+            <span>Groq · GPT-OSS 20B</span>
+            <span>Slack</span>
+          </div>
+
+          <div class="experiment-detail">
+            <h4>What was tested</h4>
+            <ul>
+              <li>A Business Planning Strategist created a business recommendation.</li>
+              <li>A Business Strategy Reviewer examined the proposed work.</li>
+              <li>A Python calculation tool calculated gross profit and margin for a fictional stationery shop.</li>
+              <li>The resulting report was delivered to the AI Nexus Slack channel.</li>
+              <li>A human reviewer replied <strong>APPROVE</strong> in Slack before execution was authorised.</li>
+            </ul>
+          </div>
+
+          <div class="experiment-result">
+            <span class="result-label">OBSERVED RESULT</span>
+            <strong>Human approval verified</strong>
+            <p>
+              The two-agent workflow completed, the report reached Slack and the approval response was verified. The workflow recorded the approval decision and authorisation status.
+            </p>
+          </div>
+
+          <div class="experiment-learning">
+            <strong>Key learning</strong>
+            <p>
+              Multi-agent collaboration becomes more useful when responsibilities are separated and consequential actions are held behind a human approval checkpoint.
+            </p>
+          </div>
+        </article>
+
+        <!-- EXPERIMENT 003 -->
+        <article class="experiment-card">
+          <div class="experiment-card-top">
+            <span class="experiment-number">EXPERIMENT 003</span>
+            <span class="tag tested">COMPLETED</span>
+          </div>
+
+          <h3>Multi-Agent Research & Intelligence</h3>
+
+          <p class="experiment-summary">
+            Can multiple agents examine one research question from different business perspectives and combine their work into a single report?
+          </p>
+
+          <div class="experiment-meta">
+            <span>CrewAI</span>
+            <span>Groq · GPT-OSS 20B</span>
+            <span>Slack</span>
+          </div>
+
+          <div class="experiment-detail">
+            <h4>What was tested</h4>
+            <ul>
+              <li>A Market Research Analyst examined AI adoption opportunities for small businesses in South Africa.</li>
+              <li>A Business Intelligence Strategist considered practical business applications.</li>
+              <li>A Critical Risk Analyst examined risks and limitations.</li>
+              <li>The agents worked through a sequential CrewAI workflow.</li>
+              <li>The combined report was successfully delivered to Slack.</li>
+            </ul>
+          </div>
+
+          <div class="experiment-result">
+            <span class="result-label">OBSERVED RESULT</span>
+            <strong>Three-agent report delivered</strong>
+            <p>
+              The research workflow completed and its report reached Slack. A model token-per-minute limit interrupted one attempt, but a retry completed the task.
+            </p>
+          </div>
+
+          <div class="experiment-learning">
+            <strong>Critical reliability finding</strong>
+            <p>
+              The generated report contained claims and apparent research references that were not independently verified. It must be treated as preliminary AI-generated analysis, not confirmed market research.
+            </p>
+          </div>
+        </article>
+
+        <!-- EXPERIMENT 004 -->
+        <article class="experiment-card">
+          <div class="experiment-card-top">
+            <span class="experiment-number">EXPERIMENT 004</span>
+            <span class="tag tested">COMPLETED</span>
+          </div>
+
+          <h3>External Tools & Business Intelligence</h3>
+
+          <p class="experiment-summary">
+            Can an AI workflow combine live external data, deterministic financial calculations and AI interpretation to produce a business report?
+          </p>
+
+          <div class="experiment-meta">
+            <span>CrewAI</span>
+            <span>Groq · GPT-OSS 20B</span>
+            <span>Python · API · Slack</span>
+          </div>
+
+          <div class="experiment-detail">
+            <h4>What was tested</h4>
+            <ul>
+              <li>Retrieved live exchange-rate data from an external currency API.</li>
+              <li>Used Python to convert a fictional supplier's US-dollar unit cost into South African rand.</li>
+              <li>Calculated revenue, purchase cost, gross profit and gross margin.</li>
+              <li>Passed the results to a CrewAI agent for business interpretation.</li>
+              <li>Delivered the resulting report to Slack successfully.</li>
+            </ul>
+          </div>
+
+          <div class="experiment-result">
+            <span class="result-label">OBSERVED RESULT · FICTIONAL BUSINESS</span>
+            <strong>R23,705.28 gross profit</strong>
+            <p>
+              On 100 units sold at R450 each, the calculated revenue was R45,000. Converted purchase cost was R21,294.72, giving a calculated gross margin of 52.68%.
+            </p>
+          </div>
+
+          <div class="experiment-learning">
+            <strong>Important technical limitation</strong>
+            <p>
+              Python retrieved the external data and performed the calculations before the AI agent received the results. This demonstrated external data integration and AI interpretation, but did not demonstrate autonomous agent tool selection.
+            </p>
+            <p>
+              The generated report also contained inaccurate sensitivity calculations and unsupported import-cost estimates. Those claims are not treated as verified findings. The calculation excludes shipping, customs, VAT and operating expenses.
+            </p>
+          </div>
+        </article>
+
+      </div>
+
+      <div class="experiment-next">
+        <div>
+          <div class="eyebrow">WHAT COMES NEXT</div>
+          <h3>One experiment at a time.</h3>
+          <p>
+            Future experiments will be added here only after the test has been completed, its results recorded and its demonstration documented. The lab stays focused on practical learning, not building unnecessary infrastructure.
+          </p>
+        </div>
+        <span class="next-mark">N<span>✳</span></span>
+      </div>
+
+    </section>
+    <!-- END EXPERIMENT LABORATORY -->
 
     <section class="council" id="council">
 
