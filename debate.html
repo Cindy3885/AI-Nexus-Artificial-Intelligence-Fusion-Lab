@@ -1,0 +1,849 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#070b16">
+<title>AI Nexus | The Debate Chamber</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+  --bg:#070b16;
+  --panel:#0d1425;
+  --panel2:#111c30;
+  --line:rgba(145,174,220,.15);
+  --muted:#8d9bb3;
+  --white:#edf4ff;
+  --blue:#38aaff;
+  --blueGlow:rgba(56,170,255,.23);
+  --red:#ff456d;
+  --redGlow:rgba(255,69,109,.2);
+  --green:#63e6b0;
+}
+
+* { box-sizing:border-box; }
+
+html { scroll-behavior:smooth; }
+
+body {
+  margin:0;
+  background:
+    radial-gradient(ellipse at 15% 15%,rgba(25,105,190,.15),transparent 38%),
+    radial-gradient(ellipse at 85% 30%,rgba(180,35,80,.12),transparent 36%),
+    var(--bg);
+  color:var(--white);
+  font-family:Inter,Arial,sans-serif;
+  min-height:100vh;
+}
+
+body:before {
+  content:"";
+  position:fixed;
+  inset:0;
+  pointer-events:none;
+  opacity:.18;
+  background-image:
+    linear-gradient(rgba(120,160,210,.07) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(120,160,210,.07) 1px,transparent 1px);
+  background-size:48px 48px;
+  mask-image:linear-gradient(to bottom,black,transparent 85%);
+}
+
+button { font:inherit; }
+
+.topbar {
+  position:relative;
+  z-index:2;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  max-width:1400px;
+  margin:auto;
+  padding:24px 5%;
+  border-bottom:1px solid var(--line);
+}
+
+.brand {
+  display:flex;
+  align-items:center;
+  gap:12px;
+  text-decoration:none;
+  color:var(--white);
+}
+
+.brand-mark {
+  width:38px;
+  height:38px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(56,170,255,.55);
+  border-radius:11px;
+  color:var(--blue);
+  font-size:20px;
+  box-shadow:0 0 22px var(--blueGlow);
+}
+
+.brand-name {
+  font-family:"Space Grotesk",sans-serif;
+  font-weight:700;
+  letter-spacing:2px;
+  font-size:14px;
+}
+
+.brand-name span {
+  display:block;
+  font-size:9px;
+  color:var(--muted);
+  letter-spacing:3px;
+  margin-top:3px;
+}
+
+.top-link {
+  color:#aebbd0;
+  text-decoration:none;
+  font-size:12px;
+  letter-spacing:1px;
+  transition:.2s;
+}
+
+.top-link:hover { color:var(--blue); }
+
+main {
+  position:relative;
+  z-index:1;
+  width:min(1160px,90%);
+  margin:auto;
+}
+
+.hero {
+  text-align:center;
+  padding:76px 15px 44px;
+}
+
+.eyebrow {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  border:1px solid rgba(56,170,255,.3);
+  border-radius:30px;
+  padding:8px 14px;
+  color:#8dcfff;
+  background:rgba(56,170,255,.07);
+  font-size:10px;
+  font-weight:700;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.pulse {
+  width:7px;
+  height:7px;
+  border-radius:50%;
+  background:var(--green);
+  box-shadow:0 0 12px var(--green);
+}
+
+h1 {
+  font-family:"Space Grotesk",sans-serif;
+  font-size:clamp(38px,7vw,76px);
+  line-height:1.02;
+  letter-spacing:-3px;
+  margin:25px 0 17px;
+}
+
+h1 span {
+  background:linear-gradient(100deg,#65c4ff,#b2dfff 48%,#ff6685);
+  -webkit-background-clip:text;
+  background-clip:text;
+  color:transparent;
+}
+
+.hero p {
+  max-width:650px;
+  margin:0 auto;
+  color:#9aaac2;
+  font-size:15px;
+  line-height:1.8;
+}
+
+.topic {
+  margin:20px auto 0;
+  max-width:760px;
+  padding:23px;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:linear-gradient(120deg,rgba(56,170,255,.07),rgba(255,69,109,.06));
+}
+
+.topic-label {
+  font-size:9px;
+  letter-spacing:3px;
+  color:#8195b4;
+  font-weight:700;
+}
+
+.topic h2 {
+  margin:10px 0 0;
+  font-family:"Space Grotesk",sans-serif;
+  font-size:clamp(20px,3vw,29px);
+  font-weight:600;
+}
+
+.arena {
+  margin:25px 0 55px;
+  padding:25px;
+  border:1px solid var(--line);
+  border-radius:22px;
+  background:linear-gradient(145deg,rgba(16,27,47,.96),rgba(8,14,27,.97));
+  box-shadow:0 25px 90px rgba(0,0,0,.3);
+  overflow:hidden;
+}
+
+.arena-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  padding:0 3px 20px;
+  border-bottom:1px solid var(--line);
+}
+
+.arena-top strong {
+  font-size:11px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.arena-status {
+  color:var(--green);
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+.agents {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:18px;
+  padding:25px 0;
+}
+
+.agent {
+  position:relative;
+  min-width:0;
+  padding:18px;
+  border:1px solid var(--line);
+  border-radius:17px;
+  background:rgba(255,255,255,.018);
+  transition:.35s;
+  overflow:hidden;
+}
+
+.agent.blue { --agent:var(--blue); --glow:var(--blueGlow); }
+.agent.red { --agent:var(--red); --glow:var(--redGlow); }
+
+.agent.active {
+  border-color:var(--agent);
+  box-shadow:0 0 30px var(--glow),inset 0 0 28px var(--glow);
+  transform:translateY(-3px);
+}
+
+.agent-head {
+  display:flex;
+  align-items:center;
+  gap:15px;
+}
+
+.avatar {
+  width:86px;
+  height:86px;
+  flex-shrink:0;
+  border-radius:15px;
+  overflow:hidden;
+  background:#101d31;
+  border:1px solid var(--agent);
+  box-shadow:0 0 20px var(--glow);
+}
+
+.avatar svg { display:block;width:100%;height:100%; }
+
+.agent-number {
+  color:var(--agent);
+  font-size:9px;
+  letter-spacing:2px;
+  font-weight:800;
+}
+
+.agent h3 {
+  margin:6px 0;
+  font-family:"Space Grotesk",sans-serif;
+  font-size:20px;
+}
+
+.agent-role {
+  color:#91a0b8;
+  font-size:11px;
+  line-height:1.5;
+}
+
+.agent-state {
+  margin-top:17px;
+  padding-top:13px;
+  border-top:1px solid var(--line);
+  color:#8292aa;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+.agent-state span {
+  color:var(--agent);
+  font-weight:700;
+}
+
+.vs {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  color:#61718b;
+  font-size:10px;
+  letter-spacing:3px;
+  font-weight:800;
+  margin:-8px 0 16px;
+}
+
+.vs:before,.vs:after {
+  content:"";
+  height:1px;
+  flex:1;
+  background:linear-gradient(90deg,transparent,var(--line));
+}
+
+.vs:after { transform:scaleX(-1); }
+
+.transcript-title {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin:25px 0 15px;
+}
+
+.transcript-title h3 {
+  font-family:"Space Grotesk",sans-serif;
+  font-size:17px;
+  margin:0;
+}
+
+.transcript-title span {
+  color:#8292aa;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+.turns {
+  display:grid;
+  gap:13px;
+}
+
+.turn {
+  border:1px solid var(--line);
+  border-left:3px solid var(--agent);
+  border-radius:13px;
+  padding:19px 21px;
+  background:rgba(255,255,255,.025);
+  opacity:.65;
+  transition:.3s;
+}
+
+.turn.blue { --agent:var(--blue); }
+.turn.red { --agent:var(--red); }
+
+.turn.current {
+  opacity:1;
+  background:linear-gradient(110deg,var(--glow),rgba(255,255,255,.018));
+  box-shadow:0 0 25px var(--glow);
+}
+
+.turn-meta {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+  margin-bottom:11px;
+}
+
+.speaker {
+  color:var(--agent);
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:1.6px;
+  text-transform:uppercase;
+}
+
+.turn-count {
+  color:#71819a;
+  font-size:10px;
+}
+
+.turn p {
+  margin:0;
+  color:#d4dfef;
+  font-size:13px;
+  line-height:1.85;
+}
+
+.controls {
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  padding-top:24px;
+}
+
+.action {
+  border:1px solid rgba(56,170,255,.55);
+  background:linear-gradient(110deg,#167bc0,#2355a7);
+  color:white;
+  padding:13px 23px;
+  border-radius:9px;
+  font-size:11px;
+  font-weight:800;
+  letter-spacing:1px;
+  cursor:pointer;
+  transition:.2s;
+}
+
+.action:hover {
+  transform:translateY(-2px);
+  box-shadow:0 7px 25px var(--blueGlow);
+}
+
+.action.secondary {
+  color:#b6c5db;
+  border-color:var(--line);
+  background:rgba(255,255,255,.035);
+}
+
+.action:disabled {
+  opacity:.4;
+  cursor:not-allowed;
+  transform:none;
+  box-shadow:none;
+}
+
+.progress {
+  height:3px;
+  background:#1b2940;
+  border-radius:10px;
+  margin-top:23px;
+  overflow:hidden;
+}
+
+.progress-fill {
+  width:0;
+  height:100%;
+  background:linear-gradient(90deg,var(--blue),var(--red));
+  transition:width .5s;
+}
+
+.verdict {
+  margin:45px 0;
+  padding:30px;
+  border:1px solid rgba(99,230,176,.23);
+  border-radius:18px;
+  background:linear-gradient(130deg,rgba(40,160,120,.09),rgba(56,170,255,.05));
+  display:none;
+}
+
+.verdict.visible { display:block;animation:appear .5s ease; }
+
+@keyframes appear {
+  from {opacity:0;transform:translateY(12px)}
+  to {opacity:1;transform:translateY(0)}
+}
+
+.verdict-label {
+  color:var(--green);
+  font-size:10px;
+  letter-spacing:2px;
+  font-weight:800;
+}
+
+.verdict h2 {
+  font-family:"Space Grotesk",sans-serif;
+  font-size:26px;
+  margin:12px 0;
+}
+
+.verdict p {
+  color:#b4c5d7;
+  font-size:13px;
+  line-height:1.9;
+  max-width:850px;
+}
+
+.vote {
+  margin:35px 0 60px;
+  padding:28px;
+  border:1px solid var(--line);
+  border-radius:18px;
+  background:rgba(255,255,255,.025);
+  text-align:center;
+}
+
+.vote h2 {
+  font-family:"Space Grotesk",sans-serif;
+  margin:0 0 8px;
+  font-size:24px;
+}
+
+.vote p {
+  color:#8e9db4;
+  font-size:12px;
+  line-height:1.7;
+}
+
+.vote-buttons {
+  display:flex;
+  justify-content:center;
+  gap:12px;
+  flex-wrap:wrap;
+  margin-top:22px;
+}
+
+.vote-button {
+  min-width:190px;
+  padding:14px 18px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:#101b2e;
+  color:#dce9fa;
+  cursor:pointer;
+  transition:.2s;
+  font-size:12px;
+  font-weight:700;
+}
+
+.vote-button:hover,.vote-button.selected {
+  border-color:var(--blue);
+  background:rgba(56,170,255,.12);
+}
+
+.vote-button.red-vote:hover,.vote-button.red-vote.selected {
+  border-color:var(--red);
+  background:rgba(255,69,109,.1);
+}
+
+.vote-result {
+  display:none;
+  margin:20px auto 0;
+  max-width:420px;
+  color:var(--green);
+  font-size:11px;
+  line-height:1.7;
+}
+
+.vote-result.visible { display:block; }
+
+.note {
+  color:#71819a;
+  font-size:10px;
+  line-height:1.7;
+  margin-top:14px;
+}
+
+.footer {
+  position:relative;
+  z-index:1;
+  border-top:1px solid var(--line);
+  padding:27px 5%;
+  text-align:center;
+  color:#71819a;
+  font-size:10px;
+  letter-spacing:1px;
+}
+
+.footer strong { color:#b6c6db; }
+
+@media(max-width:650px) {
+  .topbar { padding:17px 5%; }
+  .hero { padding-top:55px; }
+  h1 { letter-spacing:-2px; }
+  .arena { padding:15px; }
+  .agents { gap:10px; }
+  .agent { padding:12px; }
+  .agent-head { display:block; }
+  .avatar { width:100%;height:auto;aspect-ratio:1/1;margin-bottom:12px; }
+  .agent h3 { font-size:16px; }
+  .agent-role { font-size:10px; }
+  .turn { padding:15px; }
+  .turn p { font-size:12px; }
+  .verdict,.vote { padding:21px; }
+  .vote-button { width:100%; }
+}
+
+@media(prefers-reduced-motion:reduce) {
+  *,*:before,*:after {
+    scroll-behavior:auto!important;
+    animation-duration:.01ms!important;
+    transition-duration:.01ms!important;
+  }
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <a class="brand" href="./">
+    <div class="brand-mark">✳</div>
+    <div class="brand-name">AI NEXUS<span>ARTIFICIAL INTELLIGENCE FUSION LAB</span></div>
+  </a>
+  <a class="top-link" href="./">← RETURN TO THE LAB</a>
+</header>
+
+<main>
+  <section class="hero">
+    <div class="eyebrow"><span class="pulse"></span> EXPERIMENT 004 · THE DEBATE CHAMBER</div>
+    <h1>Two minds.<br><span>One question.</span></h1>
+    <p>Welcome to the Debate Chamber, where opposing AI perspectives confront a question that humanity cannot afford to ignore.</p>
+    <div class="topic">
+      <div class="topic-label">TODAY'S DEBATE TOPIC</div>
+      <h2>Will AI be the end of humanity?</h2>
+    </div>
+  </section>
+
+  <section class="arena">
+    <div class="arena-top">
+      <strong>THE ORACLE ARENA</strong>
+      <div class="arena-status">● DEBATE REPLAY</div>
+    </div>
+
+    <div class="agents">
+      <article class="agent blue" id="agentBlue">
+        <div class="agent-head">
+          <div class="avatar">
+            <svg viewBox="0 0 200 200" role="img" aria-label="Original blue AI agent portrait">
+              <defs>
+                <linearGradient id="blueBg" x2="1" y2="1">
+                  <stop stop-color="#102e51"/>
+                  <stop offset="1" stop-color="#07101f"/>
+                </linearGradient>
+                <linearGradient id="blueFace" x2="1" y2="1">
+                  <stop stop-color="#9de5ff"/>
+                  <stop offset="1" stop-color="#286fba"/>
+                </linearGradient>
+                <filter id="blueGlow"><feGaussianBlur stdDeviation="5"/></filter>
+              </defs>
+              <rect width="200" height="200" fill="url(#blueBg)"/>
+              <circle cx="100" cy="88" r="66" fill="#1688dc" opacity=".16" filter="url(#blueGlow)"/>
+              <path d="M23 200 Q32 139 100 139 Q168 139 177 200" fill="#163e67" stroke="#42baff" stroke-width="2"/>
+              <path d="M54 83 Q48 28 100 26 Q153 29 146 83 L139 137 Q122 159 100 159 Q77 159 61 137Z" fill="url(#blueFace)" stroke="#9de5ff" stroke-width="2"/>
+              <path d="M54 78 Q51 27 101 25 Q151 28 146 78 L133 60 Q106 46 69 66Z" fill="#122a45"/>
+              <path d="M68 92 Q82 82 94 92 M106 92 Q119 82 132 92" fill="none" stroke="#10233a" stroke-width="5" stroke-linecap="round"/>
+              <path d="M79 119 Q100 130 122 119" fill="none" stroke="#153b5e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M57 102 L36 111 L57 121 M143 102 L164 111 L143 121" fill="none" stroke="#8be0ff" stroke-width="3"/>
+              <circle cx="80" cy="92" r="4" fill="#d9f7ff"/>
+              <circle cx="120" cy="92" r="4" fill="#d9f7ff"/>
+              <path d="M100 27 V5 M92 14 H108" stroke="#62caff" stroke-width="2"/>
+              <path d="M35 165 H64 M136 165 H165" stroke="#42baff" stroke-width="2" opacity=".8"/>
+              <circle cx="100" cy="27" r="4" fill="#62caff"/>
+            </svg>
+          </div>
+          <div>
+            <div class="agent-number">AGENT 01 · BLUE</div>
+            <h3>The Optimist</h3>
+            <div class="agent-role">Calm. Analytical. Humanity's ally.</div>
+          </div>
+        </div>
+        <div class="agent-state">POSITION: <span>AI CAN HELP HUMANITY FLOURISH</span></div>
+      </article>
+
+      <article class="agent red" id="agentRed">
+        <div class="agent-head">
+          <div class="avatar">
+            <svg viewBox="0 0 200 200" role="img" aria-label="Original crimson AI agent portrait">
+              <defs>
+                <linearGradient id="redBg" x2="1" y2="1">
+                  <stop stop-color="#48152c"/>
+                  <stop offset="1" stop-color="#130a19"/>
+                </linearGradient>
+                <linearGradient id="redFace" x2="1" y2="1">
+                  <stop stop-color="#ffb0bc"/>
+                  <stop offset="1" stop-color="#a92d51"/>
+                </linearGradient>
+                <filter id="redGlow"><feGaussianBlur stdDeviation="5"/></filter>
+              </defs>
+              <rect width="200" height="200" fill="url(#redBg)"/>
+              <circle cx="100" cy="88" r="66" fill="#ff315f" opacity=".17" filter="url(#redGlow)"/>
+              <path d="M23 200 Q32 139 100 139 Q168 139 177 200" fill="#4b1830" stroke="#ff456d" stroke-width="2"/>
+              <path d="M54 83 Q48 28 100 26 Q153 29 146 83 L139 137 Q122 159 100 159 Q77 159 61 137Z" fill="url(#redFace)" stroke="#ffb0bc" stroke-width="2"/>
+              <path d="M54 78 Q51 27 101 25 Q151 28 146 78 L133 60 Q106 46 69 66Z" fill="#301323"/>
+              <path d="M68 92 L94 87 M106 87 L132 92" fill="none" stroke="#3d1025" stroke-width="5" stroke-linecap="round"/>
+              <path d="M79 121 Q100 112 122 121" fill="none" stroke="#57152e" stroke-width="3" stroke-linecap="round"/>
+              <path d="M57 102 L36 111 L57 121 M143 102 L164 111 L143 121" fill="none" stroke="#ff7894" stroke-width="3"/>
+              <circle cx="80" cy="93" r="4" fill="#fff0f3"/>
+              <circle cx="120" cy="93" r="4" fill="#fff0f3"/>
+              <path d="M100 27 V5 M92 14 H108" stroke="#ff6686" stroke-width="2"/>
+              <circle cx="100" cy="27" r="4" fill="#ff6686"/>
+              <path d="M35 165 H64 M136 165 H165" stroke="#ff456d" stroke-width="2" opacity=".8"/>
+              <path d="M68 107 L75 111 M125 111 L132 107" stroke="#fff" stroke-width="2" opacity=".5"/>
+            </svg>
+          </div>
+          <div>
+            <div class="agent-number">AGENT 02 · CRIMSON</div>
+            <h3>The Sceptic</h3>
+            <div class="agent-role">Provocative. Critical. Uncompromising.</div>
+          </div>
+        </div>
+        <div class="agent-state">POSITION: <span>AI COULD THREATEN HUMANITY</span></div>
+      </article>
+    </div>
+
+    <div class="vs">THE FLOOR IS OPEN</div>
+
+    <div class="transcript-title">
+      <h3>The Debate</h3>
+      <span id="turnCounter">3 TURNS · 0 / 3</span>
+    </div>
+
+    <div class="turns" id="turns">
+      <article class="turn blue" data-turn="1">
+        <div class="turn-meta">
+          <span class="speaker">01 / THE OPTIMIST</span>
+          <span class="turn-count">OPENING ARGUMENT</span>
+        </div>
+        <p>AI does not have to be humanity's ending. It could become one of our greatest tools. Imagine accelerating medical discoveries, helping us understand climate systems, improving education and giving people access to knowledge that was once out of reach. The real question is not whether machines become more capable. It is whether we become wiser in how we use them. Technology is powerful, but responsibility must remain human.</p>
+      </article>
+
+      <article class="turn red" data-turn="2">
+        <div class="turn-meta">
+          <span class="speaker">02 / THE SCEPTIC</span>
+          <span class="turn-count">COUNTERARGUMENT</span>
+        </div>
+        <p>That sounds reassuring, but it assumes humanity will always remain in control. History suggests otherwise. We create systems for convenience, competition and profit, then struggle to manage their consequences. What happens when AI influences decisions that people cannot understand, when misinformation becomes indistinguishable from reality, or when powerful systems are controlled by a handful of organisations? Good intentions are not a safety strategy. Capability can grow faster than our ability to govern it.</p>
+      </article>
+
+      <article class="turn blue" data-turn="3">
+        <div class="turn-meta">
+          <span class="speaker">03 / THE OPTIMIST</span>
+          <span class="turn-count">FINAL RESPONSE</span>
+        </div>
+        <p>Your warning is valid. But fear alone cannot guide our future either. We need transparency, independent testing, meaningful human oversight, accountability and clear limits on dangerous applications. AI should not be trusted blindly, nor should it be allowed to make consequential decisions without safeguards. The future is not automatically safe, but it is not predetermined to fail. Humanity still has choices. The responsibility to make those choices belongs to us.</p>
+      </article>
+    </div>
+
+    <div class="controls">
+      <button class="action" id="nextButton" type="button">BEGIN THE DEBATE →</button>
+      <button class="action secondary" id="replayButton" type="button">↺ REPLAY</button>
+    </div>
+
+    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+  </section>
+
+  <section class="verdict" id="verdict">
+    <div class="verdict-label">✦ THE CHAMBER'S FINAL VERDICT</div>
+    <h2>Humanity is not powerless. But it cannot afford to be careless.</h2>
+    <p>Neither agent proves that AI will save humanity or destroy it. The strongest conclusion is that AI introduces extraordinary opportunities alongside serious risks. Outcomes will depend on the people, institutions and safeguards shaping its development. Progress without responsibility is dangerous. Fear without understanding is equally limiting.</p>
+    <p><strong>Final position:</strong> AI is not inevitably the end of humanity. The decisions we make about its development and use may matter more than the technology itself.</p>
+  </section>
+
+  <section class="vote">
+    <div class="eyebrow"><span class="pulse"></span> YOUR TURN TO DECIDE</div>
+    <h2>Whose argument convinced you?</h2>
+    <p>The debate is over. The judgement is yours.</p>
+    <div class="vote-buttons">
+      <button class="vote-button" id="voteBlue" type="button">🔵 THE OPTIMIST</button>
+      <button class="vote-button red-vote" id="voteRed" type="button">🔴 THE SCEPTIC</button>
+    </div>
+    <div class="vote-result" id="voteResult" aria-live="polite"></div>
+    <div class="note">Your vote is stored only in this page session. It is not a global poll and is not submitted to a server.</div>
+  </section>
+</main>
+
+<footer class="footer">
+  <strong>AI NEXUS</strong> · ARTIFICIAL INTELLIGENCE FUSION LAB<br><br>
+  ONE MISSION. MULTIPLE MODELS. CONNECTED INTELLIGENCE.
+</footer>
+
+<script>
+(() => {
+  const turns = [...document.querySelectorAll(".turn")];
+  const blue = document.getElementById("agentBlue");
+  const red = document.getElementById("agentRed");
+  const next = document.getElementById("nextButton");
+  const replay = document.getElementById("replayButton");
+  const counter = document.getElementById("turnCounter");
+  const progress = document.getElementById("progressFill");
+  const verdict = document.getElementById("verdict");
+  const voteBlue = document.getElementById("voteBlue");
+  const voteRed = document.getElementById("voteRed");
+  const voteResult = document.getElementById("voteResult");
+
+  let current = 0;
+  let vote = null;
+
+  function update() {
+    turns.forEach((turn,index) => {
+      turn.classList.toggle("current",index === current - 1);
+    });
+
+    blue.classList.toggle("active",current > 0 && current % 2 === 1);
+    red.classList.toggle("active",current > 0 && current % 2 === 0);
+
+    counter.textContent = `3 TURNS · ${current} / 3`;
+    progress.style.width = `${(current / 3) * 100}%`;
+
+    if (current === 0) {
+      blue.classList.remove("active");
+      red.classList.remove("active");
+      next.textContent = "BEGIN THE DEBATE →";
+    } else if (current < 3) {
+      next.textContent = "NEXT ARGUMENT →";
+    } else {
+      next.textContent = "DEBATE COMPLETED ✓";
+      next.disabled = true;
+      verdict.classList.add("visible");
+      verdict.scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  }
+
+  next.addEventListener("click",() => {
+    if (current >= 3) return;
+    current++;
+    update();
+    if (current < 3) {
+      document.querySelector(`[data-turn="${current}"]`)
+        .scrollIntoView({behavior:"smooth",block:"center"});
+    }
+  });
+
+  replay.addEventListener("click",() => {
+    current = 0;
+    next.disabled = false;
+    verdict.classList.remove("visible");
+    turns.forEach(turn => turn.classList.remove("current"));
+    update();
+    document.querySelector(".arena").scrollIntoView({behavior:"smooth",block:"start"});
+  });
+
+  function castVote(choice) {
+    vote = choice;
+    voteBlue.classList.toggle("selected",choice === "blue");
+    voteRed.classList.toggle("selected",choice === "red");
+    voteResult.textContent = choice === "blue"
+      ? "Your vote: THE OPTIMIST. You believe responsible innovation can help humanity."
+      : "Your vote: THE SCEPTIC. You believe the risks deserve greater caution.";
+    voteResult.classList.add("visible");
+  }
+
+  voteBlue.addEventListener("click",() => castVote("blue"));
+  voteRed.addEventListener("click",() => castVote("red"));
+
+  update();
+})();
+</script>
+</body>
+</html>
