@@ -1,529 +1,101 @@
-
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#080b13">
-  <meta name="description" content="A hands-on exploration of AI models, research tools, agents and responsible AI implementation.">
-  <title>AI Nexus | Artificial Intelligence Fusion Lab</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b13">
+<meta name="description" content="AI Nexus: practical exploration of AI models, collaboration and responsible implementation.">
+<title>AI Nexus | Artificial Intelligence Fusion Lab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
 </head>
-
 <body>
-  <div class="ambient a1"></div>
-  <div class="ambient a2"></div>
+<div class="ambient ambient-a"></div><div class="ambient ambient-b"></div>
+<header class="topbar">
+  <a class="brand" href="#home"><img src="logo.png" alt="AI Nexus logo"><span><b>AI NEXUS</b><small>ARTIFICIAL INTELLIGENCE FUSION LAB</small></span></a>
+  <button id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
+  <nav id="main-nav">
+    <a href="#home">Overview</a><a href="#experiments">Experiment 002</a><a href="#council">AI Council</a><a href="#ecosystem">Ecosystem</a><a href="#security">Security</a>
+    <span class="pill">● EXPERIMENTAL LAB</span>
+  </nav>
+</header>
+<main id="home">
+  <section class="hero">
+    <div>
+      <div class="eyebrow">EXPLORE · EXPERIMENT · CONNECT</div>
+      <h1>Intelligence is better<br>when it <em>connects.</em></h1>
+      <p class="lead">A hands-on exploration of artificial intelligence, from individual models and research tools to collaborative agents, automation and responsible implementation.</p>
+      <div class="actions"><a class="primary" href="#experiments">Explore the live experiment <b>↗</b></a><a class="quiet" href="#ecosystem">Explore the lab ↓</a></div>
+      <p class="note">● Integrations are added only when tested and verified.</p>
+    </div>
+    <div class="visual" aria-hidden="true"><div class="orbit orbit-one"></div><div class="orbit orbit-two"></div><div class="orbit orbit-three"></div><div class="core"><strong>N<span>✳</span></strong><small>CONNECTED<br>INTELLIGENCE</small></div><label class="n1">MODEL</label><label class="n2">RESEARCH</label><label class="n3">AGENTS</label><label class="n4">AUTOMATION</label></div>
+  </section>
+  <section class="principles">
+    <div><i>01</i><b>FREE-FIRST</b><small>No paid dependencies without approval.</small></div>
+    <div><i>02</i><b>HANDS-ON</b><small>Learn by testing, not just listing tools.</small></div>
+    <div><i>03</i><b>TRANSPARENT</b><small>Clear labels. Honest integration status.</small></div>
+    <div><i>04</i><b>HUMAN-LED</b><small>People stay in control of consequential actions.</small></div>
+  </section>
+  <section class="section" id="ecosystem">
+    <div class="section-head"><div><div class="eyebrow">THE LAB MAP</div><h2>One ecosystem.<br><em>Several frontiers.</em></h2></div><p>AI Nexus brings different parts of the AI landscape into one place. Each area grows through practical exploration, documented findings and carefully chosen integrations.</p></div>
+    <div class="cards">
+      <a class="module featured" href="#council"><div class="module-top"><span class="symbol">✳</span><span class="tag live">OPERATIONAL</span></div><h3>Ask the AI Council</h3><p>One question. Multiple perspectives. Three independent model responses and verdicts.</p><small class="card-link">Enter the Council ↗</small></a>
+      <article class="module"><div class="module-top"><span class="symbol">◈</span><span class="tag planned">EXPLORATION</span></div><h3>AI Model Collective</h3><p>Explore models across reasoning, research, creativity, coding and practical tasks.</p><small>Claude · GPT · Gemini · Grok · DeepSeek · Mistral · more</small></article>
+      <article class="module"><div class="module-top"><span class="symbol">⌕</span><span class="tag planned">EXPLORATION</span></div><h3>Research & Intelligence</h3><p>Explore how research assistants and knowledge platforms gather, organise and explain information.</p><small>Perplexity · NotebookLM · Copilot · Notion</small></article>
+      <article class="module"><div class="module-top"><span class="symbol">⟁</span><span class="tag live">LIVE DEMO</span></div><h3>Agentic AI Collaboration</h3><p>A two-stage workflow with a Strategy Agent, Critical Reviewer and human decision checkpoint.</p><small>Groq · GPT-OSS 20B · Human approval</small><a class="card-link" href="#experiments">Run Experiment 002 ↗</a></article>
+      <article class="module" id="security"><div class="module-top"><span class="symbol">⬡</span><span class="tag documented">DOCUMENTED</span></div><h3>AI Security & Risk</h3><p>Prompt injection, data exposure, permissions, dependency risks and safer experimentation.</p><small>Security principles and practical safeguards</small></article>
+      <article class="module"><div class="module-top"><span class="symbol">⌁</span><span class="tag live">ACTIVE</span></div><h3>Learning Log</h3><p>A practical record of what was tested, what worked, what failed and what was learned.</p><small>Evidence over hype · Progress over claims</small></article>
+    </div>
+  </section>
 
-  <header class="topbar">
-    <a class="brand" href="#home">
-      <img src="logo.png" alt="AI Nexus logo">
-      <span>
-        <b>AI NEXUS</b>
-        <small>ARTIFICIAL INTELLIGENCE FUSION LAB</small>
-      </span>
-    </a>
-
-    <button id="menu-toggle" aria-label="Open navigation" aria-expanded="false">☰</button>
-
-    <nav id="main-nav">
-      <a href="#home">Overview</a>
-      <a href="#experiments">Experiments</a>
-      <a href="#council">AI Council</a>
-      <a href="#ecosystem">Ecosystem</a>
-      <a href="#security">Security</a>
-      <a href="#learning">Learning log</a>
-      <span class="pill">● EXPERIMENTAL LAB</span>
-    </nav>
-  </header>
-
-  <main id="home">
-
-    <section class="hero">
-      <div>
-        <div class="eyebrow">EXPLORE · EXPERIMENT · CONNECT</div>
-        <h1>Intelligence is better<br>when it <em>connects.</em></h1>
-
-        <p class="lead">
-          A hands-on exploration of artificial intelligence, from individual models and research tools to collaborative agents, automation and responsible implementation.
-        </p>
-
-        <div class="actions">
-          <a class="primary" href="#experiments">Explore completed experiments <b>↗</b></a>
-          <a class="quiet" href="#ecosystem">Explore the lab ↓</a>
+  <section class="experiments" id="experiments">
+    <div class="section-head"><div><div class="eyebrow">EXPERIMENT 002 · AGENT COLLABORATION</div><h2>Two minds.<br><em>One connected workflow.</em></h2></div><p>A live, two-stage business collaboration. A Strategy Agent drafts a response, a Critical Reviewer challenges it, and you make the final decision. No action is taken on your behalf.</p></div>
+    <div class="collab-intro"><span class="intro-icon">✳</span><p><strong>REAL MODEL RESPONSES · HUMAN CONTROL</strong><br>Each stage makes a separate call to Groq-hosted GPT-OSS 20B through the AI Nexus Worker. The second stage receives the first agent's actual response. This is a sequential role-based workflow, not a claim of autonomous tool use or a CrewAI runtime.</p></div>
+    <div class="collab-shell">
+      <div class="collab-topline"><span class="experiment-number">LIVE WORKFLOW / 002</span><span class="collab-status" id="collab-status"><i></i> READY FOR INPUT</span></div>
+      <label class="collab-label" for="business-challenge">GIVE THE AGENTS A BUSINESS CHALLENGE</label>
+      <textarea id="business-challenge" maxlength="700" rows="3" placeholder="Example: A small online store gets plenty of website visits but very few completed purchases. Suggest practical ways to improve conversions without increasing the advertising budget."></textarea>
+      <div class="collab-input-foot"><span id="challenge-count">0 / 700</span><button id="run-collaboration" class="collab-run"><span>Run collaboration</span><b>↗</b></button></div>
+      <div class="pipeline" aria-label="Two agent workflow">
+        <div class="pipe-node" id="pipe-strategy"><span class="node-icon">01</span><div><small>AGENT 01</small><strong>Strategy Agent</strong><em>Build a practical proposal</em></div><span class="node-state">STANDBY</span></div>
+        <div class="pipe-connector" id="pipe-connector-one"><span class="pipe-line"></span><span class="pipe-flow"></span><small>PROPOSAL</small></div>
+        <div class="pipe-node reviewer-node" id="pipe-review"><span class="node-icon">02</span><div><small>AGENT 02</small><strong>Critical Reviewer</strong><em>Challenge and improve the proposal</em></div><span class="node-state">STANDBY</span></div>
+        <div class="pipe-connector approval-connector" id="pipe-connector-two"><span class="pipe-line"></span><span class="pipe-flow"></span><small>REVIEWED OUTPUT</small></div>
+        <div class="human-gate" id="human-gate"><span class="gate-icon">⌑</span><div><small>HUMAN CHECKPOINT</small><strong>Your decision</strong><em>No automatic execution</em></div><span class="node-state">AWAITING RUN</span></div>
+      </div>
+      <div class="collab-results hidden" id="collab-results" aria-live="polite">
+        <div class="collab-result-grid">
+          <article class="agent-output strategy-output"><div class="output-kicker"><span>AGENT 01</span><span>STRATEGY</span></div><h3 id="strategy-title">Strategy proposal</h3><p id="strategy-output"></p></article>
+          <article class="agent-output review-output"><div class="output-kicker"><span>AGENT 02</span><span>CRITICAL REVIEW</span></div><h3 id="review-title">Reviewer assessment</h3><p id="review-output"></p></article>
         </div>
-
-        <p class="note">
-          ● A growing experimental project. Integrations are added only when tested and verified.
-        </p>
-      </div>
-
-      <div class="visual">
-        <div class="orbit o1"></div>
-        <div class="orbit o2"></div>
-        <div class="orbit o3"></div>
-
-        <div class="core">
-          <strong>N<span>✳</span></strong>
-          <small>CONNECTED<br>INTELLIGENCE</small>
+        <div class="approval-panel">
+          <div><div class="eyebrow">HUMAN-IN-THE-LOOP</div><h3>What happens next?</h3><p>The agents have finished. Review both responses, then record your decision. Approval records your choice only. It does not trigger an external action.</p></div>
+          <div class="approval-actions"><button type="button" id="approve-collab" class="approve-button">Approve recommendation</button><button type="button" id="reject-collab" class="reject-button">Reject recommendation</button></div>
+          <p class="decision-result hidden" id="decision-result"></p>
         </div>
-
-        <label class="n1">MODEL</label>
-        <label class="n2">RESEARCH</label>
-        <label class="n3">AGENTS</label>
-        <label class="n4">AUTOMATION</label>
+        <div class="run-footer"><span id="run-metadata">Groq · GPT-OSS 20B</span><button type="button" id="download-run" class="download-run">↓ Download run record</button></div>
       </div>
-    </section>
-
-    <section class="principles">
-      <div>
-        <i>01</i>
-        <b>FREE-FIRST</b>
-        <small>No paid dependencies without approval.</small>
-      </div>
-
-      <div>
-        <i>02</i>
-        <b>HANDS-ON</b>
-        <small>Learn by testing, not just listing tools.</small>
-      </div>
-
-      <div>
-        <i>03</i>
-        <b>TRANSPARENT</b>
-        <small>Clear labels. Honest integration status.</small>
-      </div>
-
-      <div>
-        <i>04</i>
-        <b>HUMAN-LED</b>
-        <small>People stay in control of consequential actions.</small>
-      </div>
-    </section>
-
-    <section class="section" id="ecosystem">
-      <div class="section-head">
-        <div>
-          <div class="eyebrow">THE LAB MAP</div>
-          <h2>One ecosystem.<br><em>Several frontiers.</em></h2>
-        </div>
-
-        <p>
-          AI Nexus brings different parts of the AI landscape into one place. Each area grows through practical experiments, documented findings and carefully chosen integrations.
-        </p>
-      </div>
-
-      <div class="cards">
-
-        <a class="module featured" href="#council">
-          <div class="module-top">
-            <span class="symbol">✳</span>
-            <span class="tag live">OPERATIONAL</span>
-          </div>
-          <h3>Ask the AI Council</h3>
-          <p>
-            One question. Multiple perspectives. A verdict worth debating. The first live AI experiment in the lab.
-          </p>
-          <small class="card-link">Enter the Council ↗</small>
-        </a>
-
-        <article class="module">
-          <div class="module-top">
-            <span class="symbol">◈</span>
-            <span class="tag planned">PLANNED</span>
-          </div>
-          <h3>AI Model Collective</h3>
-          <p>
-            Explore and compare models across reasoning, research, creativity, coding and practical tasks.
-          </p>
-          <small>Claude · GPT · Gemini · Grok · DeepSeek · more</small>
-        </article>
-
-        <article class="module">
-          <div class="module-top">
-            <span class="symbol">⌕</span>
-            <span class="tag planned">PLANNED</span>
-          </div>
-          <h3>Research & Intelligence</h3>
-          <p>
-            Test how research assistants and knowledge platforms gather, organise and explain information.
-          </p>
-          <small>Perplexity · NotebookLM · Copilot · Notion</small>
-        </article>
-
-        <article class="module">
-          <div class="module-top">
-            <span class="symbol">⟁</span>
-            <span class="tag tested">TESTED</span>
-          </div>
-          <h3>Agentic AI Collaboration</h3>
-          <p>
-            Practical experiments with multi-agent collaboration, external data, workflow execution and human approval.
-          </p>
-          <small>CrewAI · Groq · Slack · Python</small>
-          <a class="card-link" href="#experiments">View experiment evidence ↗</a>
-        </article>
-
-        <article class="module" id="security">
-          <div class="module-top">
-            <span class="symbol">⬡</span>
-            <span class="tag documented">DOCUMENTED</span>
-          </div>
-          <h3>AI Security & Risk</h3>
-          <p>
-            Understand prompt injection, data exposure, permissions, dependency risks and safe experimentation.
-          </p>
-          <small>Security principles are documented</small>
-        </article>
-
-        <article class="module" id="learning">
-          <div class="module-top">
-            <span class="symbol">⌁</span>
-            <span class="tag tested">ACTIVE</span>
-          </div>
-          <h3>Learning Log</h3>
-          <p>
-            A practical record of experiments: what was tested, what worked, what failed and what was learned.
-          </p>
-          <small>Evidence over hype · Progress over claims</small>
-          <a class="card-link" href="#experiments">Read the experiment log ↗</a>
-        </article>
-
-      </div>
-    </section>
-
-    <!-- EXPERIMENT LABORATORY -->
-    <section class="experiments" id="experiments">
-
-      <div class="section-head">
-        <div>
-          <div class="eyebrow">AGENTIC AI · EXPERIMENTS 002–004</div>
-          <h2>Built, tested<br>and <em>documented.</em></h2>
-        </div>
-
-        <p>
-          A practical record of the agentic AI experiments completed in the AI Nexus lab. Each entry documents the objective, tools, observed results and limitations.
-        </p>
-      </div>
-
-      <div class="experiment-intro">
-        <span class="experiment-intro-icon">✳</span>
-        <p>
-          These are controlled learning experiments, not claims of production-ready software. Results are reported as observed, including failures, technical constraints and areas where AI-generated output requires verification.
-        </p>
-      </div>
-
-      <div class="experiment-grid">
-
-        <!-- EXPERIMENT 002 -->
-        <article class="experiment-card">
-          <div class="experiment-card-top">
-            <span class="experiment-number">EXPERIMENT 002</span>
-            <span class="tag tested">COMPLETED</span>
-          </div>
-
-          <h3>Two-Agent Collaboration</h3>
-
-          <p class="experiment-summary">
-            Can two specialised AI agents collaborate on a business task, review each other's work and request human authorisation before proceeding?
-          </p>
-
-          <div class="experiment-meta">
-            <span>CrewAI</span>
-            <span>Groq · GPT-OSS 20B</span>
-            <span>Slack</span>
-          </div>
-
-          <div class="experiment-detail">
-            <h4>What was tested</h4>
-            <ul>
-              <li>A Business Planning Strategist created a business recommendation.</li>
-              <li>A Business Strategy Reviewer examined the proposed work.</li>
-              <li>A Python calculation tool calculated gross profit and margin for a fictional stationery shop.</li>
-              <li>The resulting report was delivered to the AI Nexus Slack channel.</li>
-              <li>A human reviewer replied <strong>APPROVE</strong> in Slack before execution was authorised.</li>
-            </ul>
-          </div>
-
-          <div class="experiment-result">
-            <span class="result-label">OBSERVED RESULT</span>
-            <strong>Human approval verified</strong>
-            <p>
-              The two-agent workflow completed, the report reached Slack and the approval response was verified. The workflow recorded the approval decision and authorisation status.
-            </p>
-          </div>
-
-          <div class="experiment-learning">
-            <strong>Key learning</strong>
-            <p>
-              Multi-agent collaboration becomes more useful when responsibilities are separated and consequential actions are held behind a human approval checkpoint.
-            </p>
-          </div>
-        </article>
-
-        <!-- EXPERIMENT 003 -->
-        <article class="experiment-card">
-          <div class="experiment-card-top">
-            <span class="experiment-number">EXPERIMENT 003</span>
-            <span class="tag tested">COMPLETED</span>
-          </div>
-
-          <h3>Multi-Agent Research & Intelligence</h3>
-
-          <p class="experiment-summary">
-            Can multiple agents examine one research question from different business perspectives and combine their work into a single report?
-          </p>
-
-          <div class="experiment-meta">
-            <span>CrewAI</span>
-            <span>Groq · GPT-OSS 20B</span>
-            <span>Slack</span>
-          </div>
-
-          <div class="experiment-detail">
-            <h4>What was tested</h4>
-            <ul>
-              <li>A Market Research Analyst examined AI adoption opportunities for small businesses in South Africa.</li>
-              <li>A Business Intelligence Strategist considered practical business applications.</li>
-              <li>A Critical Risk Analyst examined risks and limitations.</li>
-              <li>The agents worked through a sequential CrewAI workflow.</li>
-              <li>The combined report was successfully delivered to Slack.</li>
-            </ul>
-          </div>
-
-          <div class="experiment-result">
-            <span class="result-label">OBSERVED RESULT</span>
-            <strong>Three-agent report delivered</strong>
-            <p>
-              The research workflow completed and its report reached Slack. A model token-per-minute limit interrupted one attempt, but a retry completed the task.
-            </p>
-          </div>
-
-          <div class="experiment-learning">
-            <strong>Critical reliability finding</strong>
-            <p>
-              The generated report contained claims and apparent research references that were not independently verified. It must be treated as preliminary AI-generated analysis, not confirmed market research.
-            </p>
-          </div>
-        </article>
-
-        <!-- EXPERIMENT 004 -->
-        <article class="experiment-card">
-          <div class="experiment-card-top">
-            <span class="experiment-number">EXPERIMENT 004</span>
-            <span class="tag tested">COMPLETED</span>
-          </div>
-
-          <h3>External Tools & Business Intelligence</h3>
-
-          <p class="experiment-summary">
-            Can an AI workflow combine live external data, deterministic financial calculations and AI interpretation to produce a business report?
-          </p>
-
-          <div class="experiment-meta">
-            <span>CrewAI</span>
-            <span>Groq · GPT-OSS 20B</span>
-            <span>Python · API · Slack</span>
-          </div>
-
-          <div class="experiment-detail">
-            <h4>What was tested</h4>
-            <ul>
-              <li>Retrieved live exchange-rate data from an external currency API.</li>
-              <li>Used Python to convert a fictional supplier's US-dollar unit cost into South African rand.</li>
-              <li>Calculated revenue, purchase cost, gross profit and gross margin.</li>
-              <li>Passed the results to a CrewAI agent for business interpretation.</li>
-              <li>Delivered the resulting report to Slack successfully.</li>
-            </ul>
-          </div>
-
-          <div class="experiment-result">
-            <span class="result-label">OBSERVED RESULT · FICTIONAL BUSINESS</span>
-            <strong>R23,705.28 gross profit</strong>
-            <p>
-              On 100 units sold at R450 each, the calculated revenue was R45,000. Converted purchase cost was R21,294.72, giving a calculated gross margin of 52.68%.
-            </p>
-          </div>
-
-          <div class="experiment-learning">
-            <strong>Important technical limitation</strong>
-            <p>
-              Python retrieved the external data and performed the calculations before the AI agent received the results. This demonstrated external data integration and AI interpretation, but did not demonstrate autonomous agent tool selection.
-            </p>
-            <p>
-              The generated report also contained inaccurate sensitivity calculations and unsupported import-cost estimates. Those claims are not treated as verified findings. The calculation excludes shipping, customs, VAT and operating expenses.
-            </p>
-          </div>
-        </article>
-
-      </div>
-
-      <div class="experiment-next">
-        <div>
-          <div class="eyebrow">WHAT COMES NEXT</div>
-          <h3>One experiment at a time.</h3>
-          <p>
-            Future experiments will be added here only after the test has been completed, its results recorded and its demonstration documented. The lab stays focused on practical learning, not building unnecessary infrastructure.
-          </p>
-        </div>
-        <span class="next-mark">N<span>✳</span></span>
-      </div>
-
-    </section>
-    <!-- END EXPERIMENT LABORATORY -->
-
-    <section class="council" id="council">
-
-      <div class="section-head">
-        <div>
-          <div class="eyebrow">EXPERIMENT 001 · MULTI-MODEL AI</div>
-          <h2>Ask the <em>AI COUNCIL.</em></h2>
-        </div>
-
-        <span class="stamp">THREE-MODEL AI EXPERIMENT</span>
-      </div>
-
-      <p class="intro">
-        Three independent AI models. Three distinct perspectives from each model. Three independent verdicts. Submit a question and let the Council examine it from different angles using Groq-hosted GPT-OSS-20B, Google Gemini 3.8 Flash and NVIDIA Nemotron 3.5 Lightning. Compare the Optimist, Practical One and Wild Card perspectives, then see where each model stands.
-      </p>
-
-      <div class="ask-panel">
-
-        <div class="panel-top">
-          <label for="question">SUBMIT YOUR QUESTION</label>
-          <span class="demo">● THREE AI CONNECTIONS</span>
-        </div>
-
-        <textarea
-          id="question"
-          maxlength="400"
-          rows="3"
-          placeholder="Should I buy a kayak even though I live nowhere near water?"
-        ></textarea>
-
-        <div class="input-foot">
-          <span id="char-count">0 / 400</span>
-          <button id="ask-button">
-            <span>Ask the Council</span> ↗
-          </button>
-        </div>
-
-        <div class="suggestions">
-          <span>TRY ONE:</span>
-          <button class="suggestion">Should I get another houseplant?</button>
-          <button class="suggestion">Is cereal technically soup?</button>
-          <button class="suggestion">Should I quit everything and open a llama farm?</button>
-        </div>
-
-      </div>
-
-      <p class="note">
-        ● Your question is sent to three independent AI providers through the AI Nexus Cloudflare Worker. Provider API keys remain server-side and are not exposed in the browser. Avoid submitting passwords, personal records or confidential information.
-      </p>
-
-      <section class="results hidden" id="results" aria-live="polite">
-
-        <div class="result-head">
-          <div>
-            <div class="eyebrow">THE PANEL HAS CONVENED</div>
-            <h3>The Council has spoken.</h3>
-          </div>
-
-          <span class="stamp">AI-GENERATED PERSPECTIVES</span>
-        </div>
-
-        <div class="response-grid" id="response-grid"></div>
-
-        <article class="verdict">
-          <small>THE OFFICIAL(ISH) VERDICT</small>
-          <h3 id="verdict-title"></h3>
-          <p id="verdict-copy"></p>
-
-          <div class="verdict-foot">
-            <span>COUNCIL CONSENSUS</span>
-            <b id="consensus"></b>
-          </div>
-        </article>
-
-        <button id="ask-again" class="again">
-          ↻ Ask another question
-        </button>
-
-      </section>
-    </section>
-
-    <section class="status">
-      <div class="eyebrow">HOW WE REPORT PROGRESS</div>
-      <h2>No smoke. No mirrors.</h2>
-
-      <p>
-        A tool appearing on this website does not mean it has been connected. Every technology gets a clear status based on actual work.
-      </p>
-
-      <div class="legend">
-
-        <div>
-          <b class="tag documented">DOCUMENTED ONLY</b>
-          <small>Researched; not yet hands-on tested.</small>
-        </div>
-
-        <div>
-          <b class="tag planned">PLANNED</b>
-          <small>Selected for a future experiment.</small>
-        </div>
-
-        <div>
-          <b class="tag tested">TESTED</b>
-          <small>A repeatable hands-on test has been completed.</small>
-        </div>
-
-        <div>
-          <b class="tag integrated">INTEGRATED</b>
-          <small>Connected to the project and verified.</small>
-        </div>
-
-        <div>
-          <b class="tag live">OPERATIONAL</b>
-          <small>Working in the deployed experience.</small>
-        </div>
-
-      </div>
-    </section>
-
-    <section class="closing">
-      <div>
-        <div class="eyebrow">THE POINT OF THE EXPERIMENT</div>
-        <h2>Curiosity, with<br><em>good judgement.</em></h2>
-
-        <p>
-          Explore what AI can do. Understand what it cannot. Build useful things without losing sight of security, transparency or the human being behind the keyboard.
-        </p>
-      </div>
-
-      <div class="closing-mark">N<span>✳</span></div>
-    </section>
-
-  </main>
-
-  <footer>
-    <a class="brand" href="#home">
-      <img src="logo.png" alt="">
-      <span>
-        <b>AI NEXUS</b>
-        <small>ARTIFICIAL INTELLIGENCE FUSION LAB</small>
-      </span>
-    </a>
-
-    <span>Experimental AI showcase · Built for curiosity, not certainty.</span>
-
-    <span class="copyright">
-      © 2026 Cindy Swigelaar. All rights reserved.<br>
-      <small>AI Nexus is a proprietary project. No unauthorised reproduction or redistribution.</small>
-    </span>
-  </footer>
-
-  <script src="app.js"></script>
-</body>
-</html>
+    </div>
+    <p class="collab-disclaimer">Experimental demonstration. AI-generated suggestions may be inaccurate or incomplete. Verify important business, legal, financial or operational decisions independently. Do not submit confidential or personal information.</p>
+  </section>
+
+  <section class="council" id="council">
+    <div class="section-head"><div><div class="eyebrow">EXPERIMENT 001 · MULTI-MODEL AI</div><h2>Ask the <em>AI COUNCIL.</em></h2></div><span class="stamp">THREE-MODEL AI EXPERIMENT</span></div>
+    <p class="intro">Three independent AI models. Three distinct perspectives from each model. Three independent verdicts. Submit a question and compare Groq-hosted GPT-OSS 20B, Google Gemini and NVIDIA Nemotron.</p>
+    <div class="ask-panel">
+      <div class="panel-top"><label for="question">SUBMIT YOUR QUESTION</label><span class="demo">● THREE AI CONNECTIONS</span></div>
+      <textarea id="question" maxlength="400" rows="3" placeholder="Should I buy a kayak even though I live nowhere near water?"></textarea>
+      <div class="input-foot"><span id="char-count">0 / 400</span><button id="ask-button"><span>Ask the Council</span> ↗</button></div>
+      <div class="suggestions"><span>TRY ONE:</span><button class="suggestion">Should I get another houseplant?</button><button class="suggestion">Is cereal technically soup?</button><button class="suggestion">Should I quit everything and open a llama farm?</button></div>
+    </div>
+    <p class="note">● Council requests are processed through the AI Nexus Cloudflare Worker. Provider API keys remain server-side. Avoid submitting passwords, personal records or confidential information.</p>
+    <section class="results hidden" id="results" aria-live="polite"><div class="result-head"><div><div class="eyebrow">THE PANEL HAS CONVENED</div><h3>The Council has spoken.</h3></div><span class="stamp">AI-GENERATED PERSPECTIVES</span></div><div class="response-grid" id="response-grid"></div><article class="verdict"><small>THE OFFICIAL(ISH) VERDICT</small><h3 id="verdict-title"></h3><div id="verdict-copy"></div><div class="verdict-foot"><span>COUNCIL CONSENSUS</span><b id="consensus"></b></div></article><button id="ask-again" class="again">↻ Ask another question</button></section>
+  </section>
+  <section class="status"><div class="eyebrow">HOW WE REPORT PROGRESS</div><h2>No smoke. No mirrors.</h2><p>A tool appearing on this website does not mean it has been connected. Every technology gets a clear status based on actual work.</p><div class="legend"><div><b class="tag documented">DOCUMENTED ONLY</b><small>Researched; not yet hands-on tested.</small></div><div><b class="tag planned">EXPLORATION</b><small>Selected for future hands-on exploration.</small></div><div><b class="tag tested">TESTED</b><small>A hands-on test has been completed.</small></div><div><b class="tag live">OPERATIONAL</b><small>Working in the deployed experience.</small></div></div></section>
+  <section class="closing"><div><div class="eyebrow">THE POINT OF THE EXPERIMENT</div><h2>Curiosity, with<br><em>good judgement.</em></h2><p>Explore what AI can do. Understand what it cannot. Build useful things without losing sight of security, transparency or the human being behind the keyboard.</p></div><div class="closing-mark">N<span>✳</span></div></section>
+</main>
+<footer><a class="brand" href="#home"><img src="logo.png" alt=""><span><b>AI NEXUS</b><small>ARTIFICIAL INTELLIGENCE FUSION LAB</small></span></a><span>Experimental AI showcase · Built for curiosity, not certainty.</span><span class="copyright">© 2026 Cindy Swigelaar. All rights reserved.<br><small>AI Nexus is a proprietary project. No unauthorised reproduction or redistribution.</small></span></footer>
+<script src="app.js"></script>
+</body></html>
