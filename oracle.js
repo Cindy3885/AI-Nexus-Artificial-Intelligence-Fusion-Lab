@@ -22,6 +22,8 @@ function showOracleError(message) {
   oracleError.textContent = message;
   oracleError.classList.remove("hidden");
   oracleResults.classList.add("hidden");
+
+  oracleStatus.textContent = "The Oracle Room could not complete the reading.";
 }
 
 function clearOracleError() {
@@ -30,6 +32,8 @@ function clearOracleError() {
 }
 
 function addReadingText(container, content) {
+  if (!container) return;
+
   container.replaceChildren();
 
   const paragraphs = String(content || "")
@@ -57,9 +61,10 @@ function setOracleBusy(busy) {
 
   oracleLoading.classList.toggle("hidden", !busy);
 
-  oracleStatus.textContent = busy
-    ? "Connecting Quain through Groq and Mistral through NVIDIA. Both Oracles are preparing independent readings..."
-    : "Your question stays in this browser session. AI Nexus does not save Oracle submissions in a database.";
+  if (busy) {
+    oracleStatus.textContent =
+      "Connecting Quain through Groq and Mistral through NVIDIA. Both Oracles are preparing independent readings...";
+  }
 }
 
 function setOraclePersonaLabels() {
@@ -126,9 +131,11 @@ function validateOracleInput() {
     birthYear > currentYear
   ) {
     oracleYear.focus();
+
     showOracleError(
       `Please enter a valid birth year between 1900 and ${currentYear}.`
     );
+
     return null;
   }
 
@@ -142,6 +149,7 @@ function validateOracleInput() {
     showOracleError(
       `Please keep your question under ${ORACLE_MAX_LENGTH} characters.`
     );
+
     return null;
   }
 
@@ -163,7 +171,10 @@ oracleForm.addEventListener("submit", async event => {
   setOracleBusy(true);
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 70000);
+  const timeout = setTimeout(
+    () => controller.abort(),
+    70000
+  );
 
   try {
     const response = await fetch("/api/oracle", {
@@ -225,13 +236,13 @@ oracleForm.addEventListener("submit", async event => {
 
     oracleResults.classList.remove("hidden");
 
+    oracleStatus.textContent =
+      "Both Oracles have completed their readings. Quain responded through Groq, Mistral through NVIDIA.";
+
     oracleResults.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
-
-    oracleStatus.textContent =
-      "Both Oracles have completed their readings. Quain responded through Groq, Mistral through NVIDIA.";
 
   } catch (error) {
     console.error("Oracle frontend error:", error);
@@ -246,6 +257,7 @@ oracleForm.addEventListener("submit", async event => {
         "A connection problem occurred. Please try again."
       );
     }
+
   } finally {
     clearTimeout(timeout);
     setOracleBusy(false);
@@ -267,6 +279,7 @@ if (downloadButton) {
     const link = document.createElement("a");
 
     link.href = url;
+
     link.download =
       `ai-nexus-oracle-reading-${new Date()
         .toISOString()
