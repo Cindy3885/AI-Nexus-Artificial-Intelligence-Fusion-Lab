@@ -5,35 +5,276 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b13">
-<meta name="description" content="AI Nexus: practical exploration of AI models, collaboration and responsible implementation.">
+<meta name="description" content="AI Nexus: four practical AI experiments exploring multi-model intelligence, agent collaboration, creative perspectives and AI debate.">
 <title>AI Nexus | Artificial Intelligence Fusion Lab</title>
+
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="oracle.css">
 
 <style>
-#main-nav {
-  flex-wrap:wrap;
-  justify-content:flex-end;
-}
-#main-nav a { white-space:nowrap; }
+/* =========================================
+   AI NEXUS HOMEPAGE NAVIGATION
+========================================= */
 
-.debate-module {
+#main-nav {
+  display:flex;
+  align-items:center;
+  justify-content:flex-end;
+  gap:25px;
+}
+
+.nav-dropdown {
+  position:relative;
+  display:flex;
+  align-items:center;
+}
+
+.nav-dropdown-toggle {
+  display:inline-flex;
+  align-items:center;
+  gap:9px;
+  padding:10px 0;
+  border:0;
+  background:none;
+  color:var(--muted);
+  font:500 11px "DM Sans",sans-serif;
+  cursor:pointer;
+  transition:color .2s ease;
+}
+
+.nav-dropdown-toggle:hover,
+.nav-dropdown-toggle[aria-expanded="true"] {
+  color:var(--cyan);
+}
+
+.dropdown-chevron {
+  display:inline-block;
+  font-size:12px;
+  transition:transform .2s ease;
+}
+
+.nav-dropdown-toggle[aria-expanded="true"] .dropdown-chevron {
+  transform:rotate(180deg);
+}
+
+.experiment-dropdown {
+  position:absolute;
+  top:calc(100% + 17px);
+  left:50%;
+  z-index:50;
+  width:285px;
+  padding:9px;
+  border:1px solid rgba(121,226,232,.2);
+  border-radius:12px;
+  background:rgba(11,16,29,.98);
+  box-shadow:0 20px 55px rgba(0,0,0,.45);
+  opacity:0;
+  visibility:hidden;
+  transform:translate(-50%,8px);
+  transition:opacity .2s ease,transform .2s ease,visibility .2s;
+}
+
+.nav-dropdown.open .experiment-dropdown,
+.nav-dropdown:focus-within .experiment-dropdown {
+  opacity:1;
+  visibility:visible;
+  transform:translate(-50%,0);
+}
+
+.experiment-dropdown a {
+  display:grid;
+  grid-template-columns:39px 1fr;
+  align-items:center;
+  gap:10px;
+  padding:12px 10px;
+  border-radius:8px;
+  text-decoration:none;
+  transition:background .2s ease;
+}
+
+.experiment-dropdown a:hover {
+  background:rgba(121,226,232,.08);
+}
+
+.dropdown-number {
+  width:34px;
+  height:34px;
+  display:grid;
+  place-items:center;
+  border:1px solid rgba(121,226,232,.22);
+  border-radius:8px;
+  color:var(--cyan);
+  font:700 11px "Space Grotesk",sans-serif;
+}
+
+.dropdown-number.oracle-number {
+  border-color:rgba(169,154,255,.3);
+  color:#c3b7ff;
+}
+
+.dropdown-number.debate-number {
+  border-color:rgba(255,89,125,.3);
+  color:#ff829b;
+}
+
+.dropdown-copy strong {
   display:block;
+  color:#e9edf8;
+  font-size:11px;
+  font-weight:700;
+}
+
+.dropdown-copy small {
+  display:block;
+  margin-top:3px;
+  color:#8491aa;
+  font-size:8px;
+  line-height:1.5;
+}
+
+.dropdown-divider {
+  height:1px;
+  margin:5px 7px;
+  background:var(--line);
+}
+
+/* =========================================
+   EXPERIMENT CARDS
+========================================= */
+
+.experiment-map {
+  padding:95px 0 85px;
+}
+
+.experiment-map .section-head {
+  margin-bottom:32px;
+}
+
+.experiment-map .section-head > p {
+  max-width:510px;
+}
+
+.experiment-cards {
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:17px;
+}
+
+.experiment-card {
+  position:relative;
+  min-width:0;
+  min-height:220px;
+  display:flex;
+  flex-direction:column;
+  padding:25px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  border-radius:15px;
+  background:linear-gradient(145deg,rgba(18,25,42,.96),rgba(10,15,27,.97));
   color:inherit;
   text-decoration:none;
-  border-color:rgba(255,89,125,.3);
-  background:linear-gradient(145deg,rgba(49,20,42,.48),rgba(13,19,32,.9));
-  transition:transform .2s,border-color .2s,box-shadow .2s;
+  transition:transform .22s ease,border-color .22s ease,box-shadow .22s ease;
 }
-.debate-module:hover {
+
+.experiment-card:hover {
   transform:translateY(-4px);
-  border-color:rgba(255,89,125,.7);
-  box-shadow:0 12px 35px rgba(255,69,109,.09);
+  border-color:rgba(121,226,232,.45);
+  box-shadow:0 15px 40px rgba(0,0,0,.2);
 }
-.debate-module .symbol { color:#ff6686; }
+
+.experiment-card.oracle-card {
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(169,154,255,.13),transparent 50%),
+    linear-gradient(145deg,#17162d,#0d1221);
+  border-color:rgba(169,154,255,.24);
+}
+
+.experiment-card.debate-card {
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(255,69,109,.13),transparent 50%),
+    linear-gradient(145deg,#251626,#0d1321);
+  border-color:rgba(255,89,125,.25);
+}
+
+.experiment-card:hover.oracle-card {
+  border-color:rgba(169,154,255,.6);
+}
+
+.experiment-card:hover.debate-card {
+  border-color:rgba(255,89,125,.65);
+}
+
+.experiment-card-top {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+}
+
+.experiment-card-number {
+  color:var(--cyan);
+  font:700 12px "Space Grotesk",sans-serif;
+  letter-spacing:1px;
+}
+
+.oracle-card .experiment-card-number {
+  color:#c1b4ff;
+}
+
+.debate-card .experiment-card-number {
+  color:#ff829b;
+}
+
+.experiment-card h3 {
+  margin:24px 0 10px;
+  font-size:23px;
+  letter-spacing:-.8px;
+}
+
+.experiment-card p {
+  max-width:490px;
+  margin:0 0 20px;
+  color:var(--muted);
+  font-size:11px;
+  line-height:1.85;
+}
+
+.experiment-card-bottom {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  margin-top:auto;
+  padding-top:12px;
+  border-top:1px solid rgba(173,190,230,.1);
+}
+
+.experiment-card-bottom small {
+  color:#8996ae;
+  font-size:8px;
+  line-height:1.5;
+}
+
+.experiment-card-link {
+  color:var(--cyan);
+  font-size:9px;
+  font-weight:700;
+  white-space:nowrap;
+}
+
+.oracle-card .experiment-card-link {
+  color:#c1b4ff;
+}
+
+.debate-card .experiment-card-link {
+  color:#ff9caf;
+}
+
+/* Debate preview */
 
 .debate-preview {
   position:relative;
@@ -51,25 +292,30 @@
     radial-gradient(ellipse at 10% 15%,rgba(56,170,255,.12),transparent 40%),
     #0c1321;
 }
+
 .debate-preview-copy {
   position:relative;
   z-index:1;
 }
+
 .debate-preview h2 {
   margin:17px 0 13px;
   font-size:clamp(34px,5vw,52px);
   line-height:1.08;
 }
+
 .debate-preview h2 em {
   color:#ff829b;
   font-style:normal;
 }
+
 .debate-preview-copy>p {
   max-width:560px;
   color:var(--muted);
   font-size:12px;
   line-height:1.9;
 }
+
 .debate-preview-meta {
   display:flex;
   flex-wrap:wrap;
@@ -80,25 +326,30 @@
   font-weight:700;
   letter-spacing:1px;
 }
+
 .debate-preview-meta span {
   display:inline-flex;
   align-items:center;
   gap:7px;
 }
+
 .blue-dot,.red-dot {
   width:7px;
   height:7px;
   border-radius:50%;
   display:inline-block;
 }
+
 .blue-dot {
   background:#38aaff;
   box-shadow:0 0 10px #38aaff;
 }
+
 .red-dot {
   background:#ff456d;
   box-shadow:0 0 10px #ff456d;
 }
+
 .debate-launch {
   display:inline-flex;
   align-items:center;
@@ -113,16 +364,19 @@
   font-weight:700;
   transition:.2s;
 }
+
 .debate-launch:hover {
   transform:translateY(-2px);
   box-shadow:0 8px 25px rgba(255,69,109,.12);
 }
+
 .debate-preview-note {
   display:block;
   margin-top:13px;
   color:#78869d;
   font-size:9px;
 }
+
 .debate-preview-visual {
   min-height:240px;
   display:flex;
@@ -131,6 +385,7 @@
   gap:10px;
   position:relative;
 }
+
 .debate-orb {
   width:clamp(105px,14vw,155px);
   aspect-ratio:1;
@@ -142,6 +397,7 @@
   position:relative;
   background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),transparent 55%),#0b1c31;
 }
+
 .debate-orb span {
   position:absolute;
   top:19%;
@@ -149,24 +405,29 @@
   letter-spacing:2px;
   opacity:.8;
 }
+
 .debate-orb b {
   font:700 clamp(38px,6vw,65px) "Space Grotesk",sans-serif;
 }
+
 .debate-orb small {
   font-size:8px;
   letter-spacing:2px;
 }
+
 .blue-orb {
   border:1px solid #38aaff;
   box-shadow:0 0 35px rgba(56,170,255,.2),inset 0 0 28px rgba(56,170,255,.1);
   color:#8bd4ff;
 }
+
 .red-orb {
   border:1px solid #ff456d;
   box-shadow:0 0 35px rgba(255,69,109,.2),inset 0 0 28px rgba(255,69,109,.1);
   color:#ff9caf;
   background-color:#24101d;
 }
+
 .debate-vs {
   color:#8997ae;
   font-size:10px;
@@ -174,33 +435,99 @@
   letter-spacing:2px;
 }
 
-/* Tablet and compact navigation */
+/* =========================================
+   RESPONSIVE NAVIGATION
+========================================= */
+
 @media(max-width:1050px) {
-  #menu-toggle { display:block; }
+  #menu-toggle {
+    display:block;
+  }
+
   #main-nav {
     position:absolute;
     top:82px;
     left:0;
     right:0;
     display:none;
-    align-items:flex-start;
+    align-items:stretch;
     flex-direction:column;
-    gap:16px;
+    gap:10px;
     padding:20px 24px;
     background:#0b101c;
     border-bottom:1px solid var(--line);
   }
-  #main-nav.open { display:flex; }
-  #main-nav a { font-size:12px; }
+
+  #main-nav.open {
+    display:flex;
+  }
+
+  #main-nav>a,
+  #main-nav>.nav-dropdown,
+  #main-nav>.pill {
+    width:100%;
+  }
+
+  #main-nav>a {
+    padding:8px 0;
+    font-size:12px;
+  }
+
+  .nav-dropdown {
+    display:block;
+  }
+
+  .nav-dropdown-toggle {
+    width:100%;
+    justify-content:space-between;
+    padding:9px 0;
+    font-size:12px;
+  }
+
+  .experiment-dropdown {
+    position:static;
+    display:none;
+    width:100%;
+    margin:5px 0 8px;
+    padding:7px;
+    opacity:1;
+    visibility:visible;
+    transform:none;
+    box-shadow:none;
+    background:rgba(5,9,18,.8);
+  }
+
+  .nav-dropdown.open .experiment-dropdown {
+    display:block;
+    transform:none;
+  }
+
+  .nav-dropdown:focus-within .experiment-dropdown {
+    display:block;
+  }
 }
 
 @media(max-width:680px) {
-  #main-nav { top:70px; }
+  #main-nav {
+    top:70px;
+  }
+
+  .experiment-cards {
+    grid-template-columns:1fr;
+  }
+
+  .experiment-card {
+    min-height:195px;
+  }
+
   .debate-preview {
     grid-template-columns:1fr;
     gap:10px;
   }
-  .debate-preview-visual { min-height:190px; }
+
+  .debate-preview-visual {
+    min-height:190px;
+  }
 }
 </style>
 </head>
@@ -222,29 +549,69 @@
 
   <nav id="main-nav">
     <a href="#home">Overview</a>
-    <a href="#council">Experiment 001 · Council</a>
-    <a href="#experiments">Experiment 002</a>
-    <a href="#oracle">Experiment 003 · Oracle</a>
-    <a href="#debate">Experiment 004 · Debate</a>
-    <a href="#ecosystem">Lab Map</a>
-    <a href="#security">Security</a>
+
+    <div class="nav-dropdown" id="experiments-dropdown">
+      <button class="nav-dropdown-toggle" id="experiments-toggle" type="button" aria-expanded="false" aria-controls="experiments-menu">
+        <span>Experiments</span>
+        <span class="dropdown-chevron">⌄</span>
+      </button>
+
+      <div class="experiment-dropdown" id="experiments-menu">
+        <a href="#council">
+          <span class="dropdown-number">001</span>
+          <span class="dropdown-copy">
+            <strong>AI Council</strong>
+            <small>Multiple models. Independent perspectives.</small>
+          </span>
+        </a>
+
+        <a href="#experiments">
+          <span class="dropdown-number">002</span>
+          <span class="dropdown-copy">
+            <strong>Agentic AI Collaboration</strong>
+            <small>Strategy, review and human decision.</small>
+          </span>
+        </a>
+
+        <a href="#oracle">
+          <span class="dropdown-number oracle-number">003</span>
+          <span class="dropdown-copy">
+            <strong>Oracle Room</strong>
+            <small>Two AI readings and a synthesis.</small>
+          </span>
+        </a>
+
+        <a href="#debate">
+          <span class="dropdown-number debate-number">004</span>
+          <span class="dropdown-copy">
+            <strong>AI Debate Chamber</strong>
+            <small>Two opposing perspectives. Three turns.</small>
+          </span>
+        </a>
+      </div>
+    </div>
+
+    <a href="#about">About the Lab</a>
+    <a href="#status">Status</a>
     <span class="pill">● EXPERIMENTAL LAB</span>
   </nav>
 </header>
 
 <main id="home">
 
-  <!-- OVERVIEW -->
+  <!-- HOME / OVERVIEW -->
   <section class="hero">
     <div>
       <div class="eyebrow">EXPLORE · EXPERIMENT · CONNECT</div>
       <h1>Intelligence is better<br>when it <em>connects.</em></h1>
-      <p class="lead">A hands-on exploration of artificial intelligence, from individual models and research tools to collaborative agents, automation and responsible implementation.</p>
+      <p class="lead">One mission. Multiple models. Connected intelligence. Explore practical AI experiments that test how models think, collaborate, challenge one another and produce useful results.</p>
+
       <div class="actions">
-        <a class="primary" href="#experiments">Explore the live experiment <b>↗</b></a>
-        <a class="quiet" href="#ecosystem">Explore the lab ↓</a>
+        <a class="primary" href="#experiment-map">Explore the experiments <b>↗</b></a>
+        <a class="quiet" href="#about">About the lab ↓</a>
       </div>
-      <p class="note">● Integrations are added only when tested and verified.</p>
+
+      <p class="note">● Integrations are described according to their actual tested status.</p>
     </div>
 
     <div class="visual" aria-hidden="true">
@@ -262,98 +629,82 @@
     </div>
   </section>
 
-  <section class="principles">
+  <!-- PRINCIPLES / ABOUT -->
+  <section class="principles" id="about">
     <div><i>01</i><b>FREE-FIRST</b><small>No paid dependencies without approval.</small></div>
     <div><i>02</i><b>HANDS-ON</b><small>Learn by testing, not just listing tools.</small></div>
     <div><i>03</i><b>TRANSPARENT</b><small>Clear labels. Honest integration status.</small></div>
     <div><i>04</i><b>HUMAN-LED</b><small>People stay in control of consequential actions.</small></div>
   </section>
 
-  <!-- LAB MAP -->
-  <section class="section" id="ecosystem">
+  <!-- FOUR ACTUAL EXPERIMENTS -->
+  <section class="section experiment-map" id="experiment-map">
     <div class="section-head">
       <div>
-        <div class="eyebrow">THE LAB MAP</div>
-        <h2>One ecosystem.<br><em>Several frontiers.</em></h2>
+        <div class="eyebrow">THE AI NEXUS EXPERIMENTS</div>
+        <h2>Four experiments.<br><em>One connected lab.</em></h2>
       </div>
-      <p>AI Nexus brings different parts of the AI landscape into one place. Each area grows through practical exploration, documented findings and carefully chosen integrations.</p>
+      <p>Each experiment explores a different part of artificial intelligence. Select an experiment to enter its working demonstration or documented replay.</p>
     </div>
 
-    <div class="cards">
-      <a class="module featured" href="#council">
-        <div class="module-top">
-          <span class="symbol">✳</span>
+    <div class="experiment-cards">
+
+      <a class="experiment-card" href="#council">
+        <div class="experiment-card-top">
+          <span class="experiment-card-number">EXPERIMENT 001</span>
           <span class="tag live">OPERATIONAL</span>
         </div>
-        <h3>Ask the AI Council</h3>
-        <p>One question. Multiple perspectives. Three independent model responses and verdicts.</p>
-        <small class="card-link">Enter the Council ↗</small>
+        <h3>AI Council</h3>
+        <p>Ask one question and compare independent perspectives and verdicts from multiple AI models.</p>
+        <div class="experiment-card-bottom">
+          <small>Groq · Gemini · NVIDIA Nemotron</small>
+          <span class="experiment-card-link">Enter Council ↗</span>
+        </div>
       </a>
 
-      <a class="module debate-module" href="#debate">
-        <div class="module-top">
-          <span class="symbol">⚖</span>
+      <a class="experiment-card" href="#experiments">
+        <div class="experiment-card-top">
+          <span class="experiment-card-number">EXPERIMENT 002</span>
+          <span class="tag live">LIVE WORKFLOW</span>
+        </div>
+        <h3>Agentic AI Collaboration</h3>
+        <p>A Strategy Agent creates a proposal. A Critical Reviewer challenges it. You make the final decision.</p>
+        <div class="experiment-card-bottom">
+          <small>Groq · GPT-OSS 20B · Human approval</small>
+          <span class="experiment-card-link">Run workflow ↗</span>
+        </div>
+      </a>
+
+      <a class="experiment-card oracle-card" href="#oracle">
+        <div class="experiment-card-top">
+          <span class="experiment-card-number">EXPERIMENT 003</span>
+          <span class="tag live">OPERATIONAL</span>
+        </div>
+        <h3>The Oracle Room</h3>
+        <p>Consult two distinct AI voices. Compare their readings and explore the synthesis between them.</p>
+        <div class="experiment-card-bottom">
+          <small>Quain · NVIDIA Nemotron · Groq synthesis</small>
+          <span class="experiment-card-link">Enter Oracle Room ↗</span>
+        </div>
+      </a>
+
+      <a class="experiment-card debate-card" href="#debate">
+        <div class="experiment-card-top">
+          <span class="experiment-card-number">EXPERIMENT 004</span>
           <span class="tag live">DEBATE REPLAY</span>
         </div>
         <h3>The AI Debate Chamber</h3>
-        <p>Two opposing AI perspectives examine one difficult question across three debate turns, followed by a final verdict.</p>
-        <small class="card-link">Enter Experiment 004 ↗</small>
+        <p>Two opposing AI perspectives examine whether AI could become a threat to humanity across three debate turns.</p>
+        <div class="experiment-card-bottom">
+          <small>The Optimist · The Sceptic · Final verdict</small>
+          <span class="experiment-card-link">Enter Debate ↗</span>
+        </div>
       </a>
 
-      <article class="module">
-        <div class="module-top">
-          <span class="symbol">◈</span>
-          <span class="tag planned">EXPLORATION</span>
-        </div>
-        <h3>AI Model Collective</h3>
-        <p>Explore models across reasoning, research, creativity, coding and practical tasks.</p>
-        <small>Claude · GPT · Gemini · Grok · DeepSeek · Mistral · more</small>
-      </article>
-
-      <article class="module">
-        <div class="module-top">
-          <span class="symbol">⌕</span>
-          <span class="tag planned">EXPLORATION</span>
-        </div>
-        <h3>Research & Intelligence</h3>
-        <p>Explore how research assistants and knowledge platforms gather, organise and explain information.</p>
-        <small>Perplexity · NotebookLM · Copilot · Notion</small>
-      </article>
-
-      <article class="module">
-        <div class="module-top">
-          <span class="symbol">⟁</span>
-          <span class="tag live">LIVE DEMO</span>
-        </div>
-        <h3>Agentic AI Collaboration</h3>
-        <p>A two-stage workflow with a Strategy Agent, Critical Reviewer and human decision checkpoint.</p>
-        <small>Groq · GPT-OSS 20B · Human approval</small>
-        <a class="card-link" href="#experiments">Run Experiment 002 ↗</a>
-      </article>
-
-      <article class="module" id="security">
-        <div class="module-top">
-          <span class="symbol">⬡</span>
-          <span class="tag documented">DOCUMENTED</span>
-        </div>
-        <h3>AI Security & Risk</h3>
-        <p>Prompt injection, data exposure, permissions, dependency risks and safer experimentation.</p>
-        <small>Security principles and practical safeguards</small>
-      </article>
-
-      <article class="module">
-        <div class="module-top">
-          <span class="symbol">⌁</span>
-          <span class="tag live">ACTIVE</span>
-        </div>
-        <h3>Learning Log</h3>
-        <p>A practical record of what was tested, what worked, what failed and what was learned.</p>
-        <small>Evidence over hype · Progress over claims</small>
-      </article>
     </div>
   </section>
 
-  <!-- EXPERIMENT 001 -->
+  <!-- EXPERIMENT 001: AI COUNCIL -->
   <section class="council" id="council">
     <div class="section-head">
       <div>
@@ -370,11 +721,14 @@
         <label for="question">SUBMIT YOUR QUESTION</label>
         <span class="demo">● THREE AI CONNECTIONS</span>
       </div>
+
       <textarea id="question" maxlength="400" rows="3" placeholder="Should I buy a kayak even though I live nowhere near water?"></textarea>
+
       <div class="input-foot">
         <span id="char-count">0 / 400</span>
         <button id="ask-button"><span>Ask the Council</span> ↗</button>
       </div>
+
       <div class="suggestions">
         <span>TRY ONE:</span>
         <button class="suggestion">Should I get another houseplant?</button>
@@ -393,7 +747,9 @@
         </div>
         <span class="stamp">AI-GENERATED PERSPECTIVES</span>
       </div>
+
       <div class="response-grid" id="response-grid"></div>
+
       <article class="verdict">
         <small>THE OFFICIAL(ISH) VERDICT</small>
         <h3 id="verdict-title"></h3>
@@ -403,11 +759,12 @@
           <b id="consensus"></b>
         </div>
       </article>
+
       <button id="ask-again" class="again">↻ Ask another question</button>
     </section>
   </section>
 
-  <!-- EXPERIMENT 002 -->
+  <!-- EXPERIMENT 002: AGENT COLLABORATION -->
   <section class="experiments" id="experiments">
     <div class="section-head">
       <div>
@@ -487,6 +844,7 @@
             <h3 id="strategy-title">Strategy proposal</h3>
             <p id="strategy-output"></p>
           </article>
+
           <article class="agent-output review-output">
             <div class="output-kicker"><span>AGENT 02</span><span>CRITICAL REVIEW</span></div>
             <h3 id="review-title">Reviewer assessment</h3>
@@ -500,10 +858,12 @@
             <h3>What happens next?</h3>
             <p>The agents have finished. Review both responses, then record your decision. Approval records your choice only. It does not trigger an external action.</p>
           </div>
+
           <div class="approval-actions">
             <button type="button" id="approve-collab" class="approve-button">Approve recommendation</button>
             <button type="button" id="reject-collab" class="reject-button">Reject recommendation</button>
           </div>
+
           <p class="decision-result hidden" id="decision-result"></p>
         </div>
 
@@ -517,12 +877,12 @@
     <p class="collab-disclaimer">Experimental demonstration. AI-generated suggestions may be inaccurate or incomplete. Verify important business, legal, financial or operational decisions independently. Do not submit confidential or personal information.</p>
   </section>
 
-  <!-- EXPERIMENT 003 -->
+  <!-- EXPERIMENT 003: ORACLE ROOM -->
   <section class="oracle-section" id="oracle">
     <div class="oracle-heading">
       <div class="eyebrow">EXPERIMENT 003 · TWO-MODEL CREATIVE EXPLORATION</div>
       <h2>Step into<br><em>the Oracle Room.</em></h2>
-      <p>Two AI personalities. One question. Two very different perspectives. Enter your birth year and let Gwen and Mistral offer a little creative perspective.</p>
+      <p>Two AI personalities. One question. Two different perspectives. Enter your birth year and ask Quain and Mistral for a little creative perspective.</p>
     </div>
 
     <div class="oracle-stage">
@@ -547,6 +907,7 @@
             <input id="oracle-year" name="birthYear" type="number" min="1900" max="2026" placeholder="e.g. 1984" required>
             <small>Year only. No full date of birth.</small>
           </div>
+
           <div class="oracle-field oracle-question-field">
             <label for="oracle-question">WHAT WOULD YOU LIKE TO ASK?</label>
             <textarea id="oracle-question" name="question" maxlength="500" rows="3" placeholder="Ask about a choice, a new chapter, a possibility, or something on your mind..." required></textarea>
@@ -557,13 +918,14 @@
         <button class="oracle-submit" id="oracle-submit" type="submit">
           <span>Consult the Oracles</span><b>✧</b>
         </button>
+
         <p class="oracle-status" id="oracle-status" role="status">Your question stays in this session. Nothing is saved to an AI Nexus database.</p>
       </form>
 
       <div class="oracle-loading hidden" id="oracle-loading" aria-live="polite">
         <div class="crystal-loader"><span></span></div>
         <p>THE VEIL IS LIFTING</p>
-        <small>Gwen and Mistral are preparing their readings...</small>
+        <small>Quain and Mistral are preparing their readings...</small>
       </div>
 
       <div class="oracle-error hidden" id="oracle-error" role="alert"></div>
@@ -579,9 +941,9 @@
             <div class="oracle-persona">
               <span class="persona-symbol">✧</span>
               <div>
-                <small>THE INTUITIVE VOICE</small>
-                <h3>GWEN</h3>
-                <p>Powered by Qwen</p>
+                <small>THE FIRST VOICE</small>
+                <h3>QUAIN</h3>
+                <p>Powered by Groq · GPT-OSS 20B</p>
               </div>
             </div>
             <div class="oracle-reading-text" id="gwen-reading"></div>
@@ -591,9 +953,9 @@
             <div class="oracle-persona">
               <span class="persona-symbol">☾</span>
               <div>
-                <small>THE THOUGHTFUL VOICE</small>
+                <small>THE SECOND VOICE</small>
                 <h3>MISTRAL</h3>
-                <p>Powered by Mistral</p>
+                <p>Powered by NVIDIA Nemotron</p>
               </div>
             </div>
             <div class="oracle-reading-text" id="mistral-reading"></div>
@@ -616,12 +978,12 @@
     </div>
   </section>
 
-  <!-- EXPERIMENT 004 -->
+  <!-- EXPERIMENT 004: DEBATE CHAMBER -->
   <section class="debate-preview" id="debate">
     <div class="debate-preview-copy">
       <div class="eyebrow">EXPERIMENT 004 · OPPOSING AI PERSPECTIVES</div>
       <h2>Enter the<br><em>Debate Chamber.</em></h2>
-      <p>Two AI agents. Two opposing positions. One question with consequences for all of us: will AI be the end of humanity?</p>
+      <p>Two opposing AI agents. One difficult question. The Optimist and the Sceptic examine whether AI could become the end of humanity.</p>
 
       <div class="debate-preview-meta">
         <span><i class="blue-dot"></i> THE OPTIMIST</span>
@@ -648,8 +1010,8 @@
     </div>
   </section>
 
-  <!-- PROJECT STATUS -->
-  <section class="status">
+  <!-- STATUS AND TRANSPARENCY -->
+  <section class="status" id="status">
     <div class="eyebrow">HOW WE REPORT PROGRESS</div>
     <h2>No smoke. No mirrors.</h2>
     <p>A tool appearing on this website does not mean it has been connected. Every technology gets a clear status based on actual work.</p>
@@ -659,14 +1021,17 @@
         <b class="tag documented">DOCUMENTED ONLY</b>
         <small>Researched; not yet hands-on tested.</small>
       </div>
+
       <div>
         <b class="tag planned">EXPLORATION</b>
         <small>Selected for future hands-on exploration.</small>
       </div>
+
       <div>
         <b class="tag tested">TESTED</b>
         <small>A hands-on test has been completed.</small>
       </div>
+
       <div>
         <b class="tag live">OPERATIONAL</b>
         <small>Working in the deployed experience.</small>
@@ -705,5 +1070,52 @@
 
 <script src="app.js"></script>
 <script src="oracle.js"></script>
+
+<script>
+/* Experiments dropdown */
+(() => {
+  const dropdown = document.getElementById("experiments-dropdown");
+  const toggle = document.getElementById("experiments-toggle");
+  const nav = document.getElementById("main-nav");
+  const menuToggle = document.getElementById("menu-toggle");
+
+  if (!dropdown || !toggle) return;
+
+  toggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const open = dropdown.classList.toggle("open");
+    toggle.setAttribute("aria-expanded", String(open));
+  });
+
+  dropdown.querySelectorAll("a").forEach((link) => {
+    link.addEventListener("click", () => {
+      dropdown.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      nav.classList.remove("open");
+
+      if (menuToggle) {
+        menuToggle.setAttribute("aria-expanded", "false");
+        menuToggle.setAttribute("aria-label", "Open navigation");
+      }
+    });
+  });
+
+  document.addEventListener("click", (event) => {
+    if (!dropdown.contains(event.target)) {
+      dropdown.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+    }
+  });
+
+  document.addEventListener("keydown", (event) => {
+    if (event.key === "Escape") {
+      dropdown.classList.remove("open");
+      toggle.setAttribute("aria-expanded", "false");
+      toggle.focus();
+    }
+  });
+})();
+</script>
+
 </body>
 </html>
