@@ -4,6 +4,9 @@
   "name": "ai-nexus-artificial-intelligence-fusion-lab",
   "main": "worker.js",
   "compatibility_date": "2026-12-20",
+  "ai": {
+    "binding": "AI"
+  },
   "assets": {
     "directory": ".",
     "binding": "ASSETS",
