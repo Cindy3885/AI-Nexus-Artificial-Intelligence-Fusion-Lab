@@ -1,4 +1,3 @@
-
 const oracleForm = document.querySelector("#oracle-form");
 const oracleYear = document.querySelector("#oracle-year");
 const oracleQuestion = document.querySelector("#oracle-question");
@@ -8,12 +7,17 @@ const oracleLoading = document.querySelector("#oracle-loading");
 const oracleResults = document.querySelector("#oracle-results");
 const oracleError = document.querySelector("#oracle-error");
 
+const oracleCount = document.querySelector("#oracle-count");
+const oracleDownload = document.querySelector("#oracle-download");
+const oracleAgain = document.querySelector("#oracle-again");
+
 let latestOracleReading = null;
 
-oracleQuestion.addEventListener("input", () => {
-  document.querySelector("#oracle-count").textContent =
-    `${oracleQuestion.value.length} / 500`;
-});
+function updateQuestionCount() {
+  oracleCount.textContent = `${oracleQuestion.value.length} / 500`;
+}
+
+oracleQuestion.addEventListener("input", updateQuestionCount);
 
 function showOracleError(message) {
   oracleError.textContent = message;
@@ -38,14 +42,55 @@ function addReadingText(container, content) {
 
 function setOracleBusy(busy) {
   oracleSubmit.disabled = busy;
-  oracleSubmit.querySelector("span").textContent =
-    busy ? "Consulting the Oracles..." : "Consult the Oracles";
+
+  const buttonText = oracleSubmit.querySelector("span");
+
+  if (buttonText) {
+    buttonText.textContent = busy
+      ? "Consulting the Two Oracles..."
+      : "Consult the Two Oracles";
+  }
 
   oracleLoading.classList.toggle("hidden", !busy);
+
   oracleStatus.textContent = busy
-    ? "Connecting to Qwen and Mistral through Cloudflare Workers AI..."
+    ? "Connecting to Quain and Mistral through Cloudflare Workers AI. Both independent readings are being prepared."
     : "Your question stays in this session. Nothing is saved to an AI Nexus database.";
+
+  const loadingText = oracleLoading.querySelector("small");
+
+  if (loadingText) {
+    loadingText.textContent = busy
+      ? "Calling Quain and Mistral. Their readings are being prepared independently..."
+      : "";
+  }
 }
+
+// Update the existing page labels without requiring an index.html replacement.
+function updateOracleLabels() {
+  const quainHeading = document.querySelector(
+    ".gwen-reading .oracle-persona h3"
+  );
+
+  if (quainHeading) {
+    quainHeading.textContent = "QUAIN";
+  }
+
+  const loadingText = oracleLoading.querySelector("small");
+
+  if (loadingText) {
+    loadingText.textContent =
+      "Quain and Mistral are ready to be consulted...";
+  }
+
+  const buttonText = oracleSubmit.querySelector("span");
+
+  if (buttonText) {
+    buttonText.textContent = "Consult the Two Oracles";
+  }
+}
+
+updateOracleLabels();
 
 oracleForm.addEventListener("submit", async event => {
   event.preventDefault();
@@ -54,9 +99,15 @@ oracleForm.addEventListener("submit", async event => {
   const question = oracleQuestion.value.trim();
   const currentYear = new Date().getFullYear();
 
-  if (!Number.isInteger(birthYear) || birthYear < 1900 || birthYear > currentYear) {
+  if (
+    !Number.isInteger(birthYear) ||
+    birthYear < 1900 ||
+    birthYear > currentYear
+  ) {
     oracleYear.focus();
-    showOracleError(`Please enter a valid birth year between 1900 and ${currentYear}.`);
+    showOracleError(
+      `Please enter a valid birth year between 1900 and ${currentYear}.`
+    );
     return;
   }
 
@@ -73,34 +124,54 @@ oracleForm.addEventListener("submit", async event => {
 
   oracleError.classList.add("hidden");
   oracleResults.classList.add("hidden");
+
+  latestOracleReading = null;
   setOracleBusy(true);
 
   try {
     const response = await fetch("/api/oracle", {
       method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ birthYear, question })
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        birthYear,
+        question
+      })
     });
 
-    const data = await response.json();
+    let data;
+
+    try {
+      data = await response.json();
+    } catch {
+      throw new Error(
+        "The Oracle Room received an unreadable response. Please try again."
+      );
+    }
 
     if (!response.ok) {
-      throw new Error(data.error || "The Oracle Room could not complete the readings.");
+      throw new Error(
+        data.error ||
+        "The Oracle Room could not complete the readings."
+      );
     }
 
     if (
-      !data.readings?.gwen?.text ||
+      !data.readings?.quain?.text ||
       !data.readings?.mistral?.text ||
       !data.synthesis?.text
     ) {
-      throw new Error("The Oracle Room returned an incomplete reading.");
+      throw new Error(
+        "The Oracle Room returned an incomplete reading."
+      );
     }
 
     latestOracleReading = data;
 
     addReadingText(
       document.querySelector("#gwen-reading"),
-      data.readings.gwen.text
+      data.readings.quain.text
     );
 
     addReadingText(
@@ -114,21 +185,27 @@ oracleForm.addEventListener("submit", async event => {
     );
 
     oracleResults.classList.remove("hidden");
+
     oracleResults.scrollIntoView({
       behavior: "smooth",
       block: "start"
     });
+
   } catch (error) {
     showOracleError(
-      error.message || "A connection problem occurred. Please try again."
+      error.message ||
+      "A connection problem occurred. Please try again."
     );
+
   } finally {
     setOracleBusy(false);
   }
 });
 
-document.querySelector("#oracle-download").addEventListener("click", () => {
-  if (!latestOracleReading) return;
+oracleDownload.addEventListener("click", () => {
+  if (!latestOracleReading) {
+    return;
+  }
 
   const blob = new Blob(
     [JSON.stringify(latestOracleReading, null, 2)],
@@ -139,21 +216,27 @@ document.querySelector("#oracle-download").addEventListener("click", () => {
   const link = document.createElement("a");
 
   link.href = url;
-  link.download = `ai-nexus-oracle-reading-${new Date()
-    .toISOString()
-    .replace(/[:.]/g, "-")}.json`;
+  link.download =
+    `ai-nexus-oracle-reading-${new Date()
+      .toISOString()
+      .replace(/[:.]/g, "-")}.json`;
 
   document.body.append(link);
   link.click();
   link.remove();
+
   URL.revokeObjectURL(url);
 });
 
-document.querySelector("#oracle-again").addEventListener("click", () => {
+oracleAgain.addEventListener("click", () => {
   oracleResults.classList.add("hidden");
   oracleError.classList.add("hidden");
+
+  latestOracleReading = null;
+
   oracleQuestion.value = "";
-  document.querySelector("#oracle-count").textContent = "0 / 500";
+  updateQuestionCount();
+
   oracleQuestion.focus();
 
   document.querySelector("#oracle").scrollIntoView({
