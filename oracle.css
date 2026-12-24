@@ -876,3 +876,201 @@
     transition: none;
   }
 }
+
+
+/* TWO ORACLE INTRODUCTIONS */
+
+.oracle-introductions {
+  position: relative;
+  z-index: 2;
+  max-width: 790px;
+  margin: 35px auto 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 24px;
+  text-align: center;
+}
+
+.oracle-intro {
+  padding: 17px 12px;
+}
+
+.oracle-intro-symbol {
+  font-size: 35px;
+  margin-bottom: 8px;
+  color: #e2b4f5;
+  text-shadow: 0 0 20px rgba(194, 112, 226, .65);
+}
+
+.mistral-intro .oracle-intro-symbol {
+  color: #91dce9;
+  text-shadow: 0 0 20px rgba(91, 190, 212, .65);
+}
+
+.oracle-intro-name {
+  font-family: Georgia, serif;
+  font-size: clamp(24px, 3vw, 34px);
+  letter-spacing: 2px;
+  color: #e8b9f6;
+}
+
+.mistral-intro .oracle-intro-name {
+  color: #a2e2ec;
+}
+
+.oracle-intro-model {
+  margin-top: 5px;
+  color: #e8c68e;
+  font-size: 9px;
+  letter-spacing: 1.5px;
+  font-weight: 700;
+}
+
+.oracle-intro p {
+  max-width: 230px;
+  margin: 12px auto 0;
+  color: #d0c3d1;
+  font-family: Georgia, serif;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.7;
+}
+
+.oracle-intro-divider {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  color: #d8b47e;
+}
+
+.oracle-intro-divider span {
+  font-size: 19px;
+}
+
+.oracle-intro-divider small {
+  font-size: 7px;
+  letter-spacing: 1.5px;
+  writing-mode: vertical-rl;
+  color: #b5a6b9;
+}
+
+.oracle-form-title {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 15px;
+  margin-bottom: 24px;
+  color: #e8c68e;
+  text-align: center;
+}
+
+.oracle-form-title > span {
+  font-size: 19px;
+}
+
+.oracle-form-title strong,
+.oracle-form-title small {
+  display: block;
+}
+
+.oracle-form-title strong {
+  font-size: 11px;
+  letter-spacing: 1.5px;
+}
+
+.oracle-form-title small {
+  margin-top: 6px;
+  color: #b9aeba;
+  font-size: 9px;
+}
+
+.oracle-calling-models {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+  max-width: 430px;
+  margin: 20px auto;
+}
+
+.calling-model {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid rgba(204, 157, 224, .3);
+  border-radius: 8px;
+  background: rgba(120, 64, 144, .12);
+  text-align: left;
+}
+
+.mistral-calling {
+  border-color: rgba(107, 190, 205, .3);
+  background: rgba(50, 124, 145, .12);
+}
+
+.calling-model > span {
+  font-size: 22px;
+  color: #e4b6f2;
+}
+
+.mistral-calling > span {
+  color: #9cdeea;
+}
+
+.calling-model strong,
+.calling-model small {
+  display: block;
+}
+
+.calling-model strong {
+  color: #f0d6ee;
+  font-size: 10px;
+  letter-spacing: 1px;
+}
+
+.calling-model small {
+  margin-top: 4px;
+  color: #b9aeba;
+  font-size: 7px;
+  letter-spacing: .8px;
+}
+
+.calling-model i {
+  width: 7px;
+  height: 7px;
+  margin-left: auto;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: #d7a8ed;
+  box-shadow: 0 0 12px #d7a8ed;
+  animation: oracle-glow 1.5s ease-in-out infinite;
+}
+
+.mistral-calling i {
+  background: #8ddce9;
+  box-shadow: 0 0 12px #8ddce9;
+}
+
+@media (max-width: 600px) {
+  .oracle-introductions {
+    gap: 7px;
+  }
+
+  .oracle-intro {
+    padding: 12px 3px;
+  }
+
+  .oracle-intro p {
+    font-size: 10px;
+  }
+
+  .oracle-intro-divider small {
+    font-size: 6px;
+  }
+
+  .oracle-calling-models {
+    grid-template-columns: 1fr;
+  }
+}
