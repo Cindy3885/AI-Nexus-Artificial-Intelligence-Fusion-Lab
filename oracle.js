@@ -1,3 +1,4 @@
+
 const oracleForm = document.querySelector("#oracle-form");
 const oracleYear = document.querySelector("#oracle-year");
 const oracleQuestion = document.querySelector("#oracle-question");
@@ -6,18 +7,16 @@ const oracleStatus = document.querySelector("#oracle-status");
 const oracleLoading = document.querySelector("#oracle-loading");
 const oracleResults = document.querySelector("#oracle-results");
 const oracleError = document.querySelector("#oracle-error");
-
 const oracleCount = document.querySelector("#oracle-count");
-const oracleDownload = document.querySelector("#oracle-download");
-const oracleAgain = document.querySelector("#oracle-again");
 
 let latestOracleReading = null;
 
-function updateQuestionCount() {
-  oracleCount.textContent = `${oracleQuestion.value.length} / 500`;
-}
+const ORACLE_MAX_LENGTH = 500;
 
-oracleQuestion.addEventListener("input", updateQuestionCount);
+oracleQuestion.addEventListener("input", () => {
+  oracleCount.textContent =
+    `${oracleQuestion.value.length} / ${ORACLE_MAX_LENGTH}`;
+});
 
 function showOracleError(message) {
   oracleError.textContent = message;
@@ -25,10 +24,15 @@ function showOracleError(message) {
   oracleResults.classList.add("hidden");
 }
 
+function clearOracleError() {
+  oracleError.textContent = "";
+  oracleError.classList.add("hidden");
+}
+
 function addReadingText(container, content) {
   container.replaceChildren();
 
-  const paragraphs = String(content)
+  const paragraphs = String(content || "")
     .split(/\n+/)
     .map(line => line.trim())
     .filter(Boolean);
@@ -54,47 +58,64 @@ function setOracleBusy(busy) {
   oracleLoading.classList.toggle("hidden", !busy);
 
   oracleStatus.textContent = busy
-    ? "Connecting to Quain and Mistral through Cloudflare Workers AI. Both independent readings are being prepared."
-    : "Your question stays in this session. Nothing is saved to an AI Nexus database.";
-
-  const loadingText = oracleLoading.querySelector("small");
-
-  if (loadingText) {
-    loadingText.textContent = busy
-      ? "Calling Quain and Mistral. Their readings are being prepared independently..."
-      : "";
-  }
+    ? "Connecting Quain through Groq and Mistral through NVIDIA. Both Oracles are preparing independent readings..."
+    : "Your question stays in this browser session. AI Nexus does not save Oracle submissions in a database.";
 }
 
-// Update the existing page labels without requiring an index.html replacement.
-function updateOracleLabels() {
+function setOraclePersonaLabels() {
   const quainHeading = document.querySelector(
     ".gwen-reading .oracle-persona h3"
+  );
+
+  const mistralHeading = document.querySelector(
+    ".mistral-reading .oracle-persona h3"
   );
 
   if (quainHeading) {
     quainHeading.textContent = "QUAIN";
   }
 
-  const loadingText = oracleLoading.querySelector("small");
-
-  if (loadingText) {
-    loadingText.textContent =
-      "Quain and Mistral are ready to be consulted...";
-  }
-
-  const buttonText = oracleSubmit.querySelector("span");
-
-  if (buttonText) {
-    buttonText.textContent = "Consult the Two Oracles";
+  if (mistralHeading) {
+    mistralHeading.textContent = "MISTRAL";
   }
 }
 
-updateOracleLabels();
+function displayProviderInformation(data) {
+  const quainCard = document.querySelector(".gwen-reading");
+  const mistralCard = document.querySelector(".mistral-reading");
 
-oracleForm.addEventListener("submit", async event => {
-  event.preventDefault();
+  if (quainCard) {
+    let label = quainCard.querySelector(".oracle-provider-label");
 
+    if (!label) {
+      label = document.createElement("p");
+      label.className = "oracle-provider-label";
+      quainCard.querySelector(".oracle-persona")?.append(label);
+    }
+
+    if (label) {
+      label.textContent =
+        `Powered by ${data.providers?.quain?.provider || "Groq"}`;
+    }
+  }
+
+  if (mistralCard) {
+    let label = mistralCard.querySelector(".oracle-provider-label");
+
+    if (!label) {
+      label = document.createElement("p");
+      label.className = "oracle-provider-label";
+      mistralCard.querySelector(".oracle-persona")?.append(label);
+    }
+
+    if (label) {
+      label.textContent =
+        `Powered by ${data.providers?.mistral?.provider || "NVIDIA"}`;
+    }
+  }
+}
+
+function validateOracleInput() {
   const birthYear = Number(oracleYear.value);
   const question = oracleQuestion.value.trim();
   const currentYear = new Date().getFullYear();
@@ -108,25 +129,41 @@ oracleForm.addEventListener("submit", async event => {
     showOracleError(
       `Please enter a valid birth year between 1900 and ${currentYear}.`
     );
-    return;
+    return null;
   }
 
   if (!question) {
     oracleQuestion.focus();
     showOracleError("Please enter a question for the Oracles.");
-    return;
+    return null;
   }
 
-  if (question.length > 500) {
-    showOracleError("Please keep your question under 500 characters.");
-    return;
+  if (question.length > ORACLE_MAX_LENGTH) {
+    showOracleError(
+      `Please keep your question under ${ORACLE_MAX_LENGTH} characters.`
+    );
+    return null;
   }
 
-  oracleError.classList.add("hidden");
+  return { birthYear, question };
+}
+
+oracleForm.addEventListener("submit", async event => {
+  event.preventDefault();
+
+  const input = validateOracleInput();
+
+  if (!input) return;
+
+  clearOracleError();
   oracleResults.classList.add("hidden");
-
   latestOracleReading = null;
+
+  setOraclePersonaLabels();
   setOracleBusy(true);
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 70000);
 
   try {
     const response = await fetch("/api/oracle", {
@@ -134,10 +171,8 @@ oracleForm.addEventListener("submit", async event => {
       headers: {
         "Content-Type": "application/json"
       },
-      body: JSON.stringify({
-        birthYear,
-        question
-      })
+      body: JSON.stringify(input),
+      signal: controller.signal
     });
 
     let data;
@@ -146,14 +181,14 @@ oracleForm.addEventListener("submit", async event => {
       data = await response.json();
     } catch {
       throw new Error(
-        "The Oracle Room received an unreadable response. Please try again."
+        `The Oracle server returned an unreadable response (HTTP ${response.status}).`
       );
     }
 
     if (!response.ok) {
       throw new Error(
         data.error ||
-        "The Oracle Room could not complete the readings."
+        `The Oracle request failed with HTTP ${response.status}.`
       );
     }
 
@@ -162,8 +197,10 @@ oracleForm.addEventListener("submit", async event => {
       !data.readings?.mistral?.text ||
       !data.synthesis?.text
     ) {
+      console.error("Incomplete Oracle response:", data);
+
       throw new Error(
-        "The Oracle Room returned an incomplete reading."
+        "The providers responded, but the Oracle Room received an incomplete reading. Please try again."
       );
     }
 
@@ -184,6 +221,8 @@ oracleForm.addEventListener("submit", async event => {
       data.synthesis.text
     );
 
+    displayProviderInformation(data);
+
     oracleResults.classList.remove("hidden");
 
     oracleResults.scrollIntoView({
@@ -191,56 +230,77 @@ oracleForm.addEventListener("submit", async event => {
       block: "start"
     });
 
-  } catch (error) {
-    showOracleError(
-      error.message ||
-      "A connection problem occurred. Please try again."
-    );
+    oracleStatus.textContent =
+      "Both Oracles have completed their readings. Quain responded through Groq, Mistral through NVIDIA.";
 
+  } catch (error) {
+    console.error("Oracle frontend error:", error);
+
+    if (error.name === "AbortError") {
+      showOracleError(
+        "The Oracle Room timed out while waiting for Groq or NVIDIA. Please try again."
+      );
+    } else {
+      showOracleError(
+        error.message ||
+        "A connection problem occurred. Please try again."
+      );
+    }
   } finally {
+    clearTimeout(timeout);
     setOracleBusy(false);
   }
 });
 
-oracleDownload.addEventListener("click", () => {
-  if (!latestOracleReading) {
-    return;
-  }
+const downloadButton = document.querySelector("#oracle-download");
 
-  const blob = new Blob(
-    [JSON.stringify(latestOracleReading, null, 2)],
-    { type: "application/json" }
-  );
+if (downloadButton) {
+  downloadButton.addEventListener("click", () => {
+    if (!latestOracleReading) return;
 
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
+    const blob = new Blob(
+      [JSON.stringify(latestOracleReading, null, 2)],
+      { type: "application/json" }
+    );
 
-  link.href = url;
-  link.download =
-    `ai-nexus-oracle-reading-${new Date()
-      .toISOString()
-      .replace(/[:.]/g, "-")}.json`;
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
 
-  document.body.append(link);
-  link.click();
-  link.remove();
+    link.href = url;
+    link.download =
+      `ai-nexus-oracle-reading-${new Date()
+        .toISOString()
+        .replace(/[:.]/g, "-")}.json`;
 
-  URL.revokeObjectURL(url);
-});
+    document.body.append(link);
+    link.click();
+    link.remove();
 
-oracleAgain.addEventListener("click", () => {
-  oracleResults.classList.add("hidden");
-  oracleError.classList.add("hidden");
-
-  latestOracleReading = null;
-
-  oracleQuestion.value = "";
-  updateQuestionCount();
-
-  oracleQuestion.focus();
-
-  document.querySelector("#oracle").scrollIntoView({
-    behavior: "smooth",
-    block: "start"
+    URL.revokeObjectURL(url);
   });
-});
+}
+
+const againButton = document.querySelector("#oracle-again");
+
+if (againButton) {
+  againButton.addEventListener("click", () => {
+    oracleResults.classList.add("hidden");
+    clearOracleError();
+
+    oracleQuestion.value = "";
+    oracleCount.textContent = "0 / 500";
+    latestOracleReading = null;
+
+    oracleStatus.textContent =
+      "Your question stays in this browser session. AI Nexus does not save Oracle submissions in a database.";
+
+    oracleQuestion.focus();
+
+    document.querySelector("#oracle").scrollIntoView({
+      behavior: "smooth",
+      block: "start"
+    });
+  });
+}
+
+setOraclePersonaLabels();
