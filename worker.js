@@ -142,14 +142,25 @@ async function callGroqText(systemPrompt, userPrompt, options = {}) {
   return content.trim();
 }
 
+/*
+ * NVIDIA / OPENROUTER
+ *
+ * Nemotron 3.5 Lightning can spend its completion allowance
+ * generating reasoning tokens instead of a visible answer.
+ *
+ * The request explicitly disables reasoning. If the provider
+ * still returns no visible content, one short retry is made
+ * with the alternate OpenRouter reasoning-off setting.
+ */
 async function callNvidiaText(systemPrompt, userPrompt, env, signal) {
   if (!env.OPENROUTER_API_KEY) {
     throw new Error("OpenRouter API key is not configured in Cloudflare.");
   }
 
-  const response = await fetch(
-    "https://openrouter.ai/api/v1/chat/completions",
-    {
+  const endpoint = "https://openrouter.ai/api/v1/chat/completions";
+
+  async function makeRequest(reasoningSetting) {
+    const response = await fetch(endpoint, {
       method: "POST",
       headers: {
         "Authorization": `Bearer ${env.OPENROUTER_API_KEY}`,
@@ -163,76 +174,108 @@ async function callNvidiaText(systemPrompt, userPrompt, env, signal) {
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
         ],
-        temperature: 0.7,
-        max_tokens: 1800,
-        stream: false
+        temperature: 0.65,
+        max_tokens: 2200,
+        stream: false,
+        reasoning: reasoningSetting
       }),
       signal
+    });
+
+    const rawBody = await response.text();
+
+    if (!response.ok) {
+      console.error(
+        "NVIDIA / OpenRouter HTTP error:",
+        response.status,
+        rawBody.slice(0, 1500)
+      );
+
+      throw new Error(
+        `NVIDIA via OpenRouter returned HTTP ${response.status}.`
+      );
     }
-  );
 
-  const rawBody = await response.text();
+    let data;
 
-  if (!response.ok) {
-    console.error(
-      "NVIDIA / OpenRouter error:",
-      response.status,
-      rawBody.slice(0, 2000)
-    );
+    try {
+      data = JSON.parse(rawBody);
+    } catch {
+      console.error("NVIDIA invalid JSON:", rawBody.slice(0, 1500));
+      throw new Error("OpenRouter returned an unreadable response.");
+    }
 
-    throw new Error(
-      `NVIDIA via OpenRouter returned HTTP ${response.status}: ${rawBody.slice(0, 500)}`
-    );
-  }
+    if (data?.error) {
+      console.error("NVIDIA provider error:", data.error);
+      throw new Error(
+        data.error.message || "NVIDIA returned a provider error."
+      );
+    }
 
-  let data;
+    const choice = data?.choices?.[0];
+    const message = choice?.message;
 
-  try {
-    data = JSON.parse(rawBody);
-  } catch {
-    console.error(
-      "NVIDIA returned invalid JSON:",
-      rawBody.slice(0, 2000)
-    );
+    let content = message?.content;
 
-    throw new Error("OpenRouter returned an unreadable response.");
-  }
+    if (Array.isArray(content)) {
+      content = content
+        .map(part => {
+          if (typeof part === "string") return part;
+          return part?.text || "";
+        })
+        .join("");
+    }
 
-  const choice = data?.choices?.[0];
-  const message = choice?.message;
+    if (typeof content === "string" && content.trim()) {
+      console.log("NVIDIA Oracle response received:", {
+        model: data?.model,
+        finishReason: choice?.finish_reason,
+        completionTokens: data?.usage?.completion_tokens,
+        reasoningTokens:
+          data?.usage?.completion_tokens_details?.reasoning_tokens
+      });
 
-  let content = message?.content;
+      return content.trim();
+    }
 
-  if (Array.isArray(content)) {
-    content = content
-      .map(part => {
-        if (typeof part === "string") return part;
-        return part?.text || "";
-      })
-      .join("");
-  }
-
-  if (typeof content !== "string" || !content.trim()) {
-    console.error("NVIDIA empty response diagnostics:", {
+    return {
+      empty: true,
       model: data?.model,
-      id: data?.id,
       finishReason: choice?.finish_reason,
+      usage: data?.usage,
       messageKeys: message ? Object.keys(message) : [],
       reasoningPresent: Boolean(
         message?.reasoning ||
         message?.reasoning_content ||
         message?.reasoning_details
-      ),
-      usage: data?.usage,
-      rawResponse: rawBody.slice(0, 2000)
-    });
-
-    throw new Error(
-      `NVIDIA returned no readable text. Finish reason: ${choice?.finish_reason || "not supplied"}.`
-    );
+      )
+    };
   }
 
-  return content.trim();
+  // First attempt: explicitly disable model reasoning.
+  let result = await makeRequest({ enabled: false });
+
+  if (typeof result === "string") {
+    return result;
+  }
+
+  console.warn("NVIDIA returned no visible text on first attempt:", result);
+
+  // Second attempt: alternate OpenRouter reasoning-off setting.
+  result = await makeRequest({
+    effort: "none",
+    exclude: true
+  });
+
+  if (typeof result === "string") {
+    return result;
+  }
+
+  console.error("NVIDIA returned no visible text after retry:", result);
+
+  throw new Error(
+    `Nemotron returned no final answer after two attempts. Finish reason: ${result.finishReason || "not supplied"}.`
+  );
 }
 
 async function callGroq(question, env, signal) {
@@ -632,7 +675,7 @@ async function handleOracle(request, env) {
   }
 
   const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 60000);
+  const timeout = setTimeout(() => controller.abort(), 90000);
 
   const sharedContext =
     `Birth year: ${birthYear}\n` +
@@ -686,8 +729,14 @@ Include:
 
 Do not give medical, legal, financial or safety advice.
 Do not claim supernatural knowledge or predict events.
-Keep the reading around 150 to 190 words.
-Use clear paragraphs and include the title at the beginning.`;
+Keep the reading around 120 to 160 words.
+Use clear paragraphs and include the title at the beginning.
+
+IMPORTANT:
+Produce the actual reading immediately.
+Do not describe your reasoning.
+Do not provide an outline or commentary about the task.
+Return only the finished reading.`;
 
   const comparisonPrompt = `
 You are the neutral synthesis voice of the AI Nexus Oracle Room.
