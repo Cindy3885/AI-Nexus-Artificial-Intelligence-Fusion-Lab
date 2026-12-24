@@ -1,4 +1,3 @@
-
 const GROQ_MODEL = "openai/gpt-oss-20b";
 const GEMINI_MODEL = "gemini-3.8-flash";
 const NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning:free";
@@ -15,9 +14,9 @@ const requestCounts = new Map();
 const SYSTEM_PROMPT = `
 You are an independent AI model participating in the AI Nexus Council.
 Analyse the user's question through three distinct perspectives:
-1. THE OPTIMIST — constructive and opportunity-focused.
-2. THE PRACTICAL ONE — realistic and focused on workable steps.
-3. THE WILD CARD — unconventional and creative.
+1. THE OPTIMIST: constructive and opportunity-focused.
+2. THE PRACTICAL ONE: realistic and focused on workable steps.
+3. THE WILD CARD: unconventional and creative.
 Then provide your own balanced verdict.
 Be intelligent, clear, engaging and occasionally witty.
 Do not invent facts, sources or capabilities. State uncertainty when appropriate.
@@ -235,6 +234,7 @@ async function handleCouncil(request, env) {
   }
 
   let body;
+
   try {
     body = await request.json();
   } catch {
@@ -404,6 +404,7 @@ async function handleCollaboration(request, env) {
   }
 
   let body;
+
   try {
     body = await request.json();
   } catch {
@@ -467,26 +468,29 @@ async function handleCollaboration(request, env) {
 }
 
 // Experiment 003: The Oracle Room.
+// Quain is the display persona powered by Qwen.
 async function runOracleModel(model, systemPrompt, userPrompt) {
   const result = await model.binding.run(model.id, {
     messages: [
       { role: "system", content: systemPrompt },
       { role: "user", content: userPrompt }
     ],
-    temperature: 0.85,
+    temperature: 0.8,
     max_tokens: model.maxTokens
   });
 
-  const answer = result?.response ||
+  const answer =
+    result?.response ||
     result?.result?.response ||
     result?.output ||
+    result?.choices?.[0]?.message?.content ||
     "";
 
   if (typeof answer !== "string" || !answer.trim()) {
     throw new Error(`${model.name} returned an empty reading.`);
   }
 
-  return answer.trim().slice(0, 5000);
+  return answer.trim().slice(0, 4500);
 }
 
 async function handleOracle(request, env) {
@@ -504,7 +508,7 @@ async function handleOracle(request, env) {
 
   if (!env.AI) {
     return jsonResponse({
-      error: "The AI binding is not available. Check the Cloudflare Worker configuration."
+      error: "The existing Cloudflare AI binding is unavailable. Check the Worker configuration."
     }, 503);
   }
 
@@ -537,7 +541,7 @@ async function handleOracle(request, env) {
 
   if (!question) {
     return jsonResponse({
-      error: "The Oracle needs a question before the crystal ball can do its thing."
+      error: "Please enter a question for the Oracles."
     }, 400);
   }
 
@@ -550,19 +554,20 @@ async function handleOracle(request, env) {
   const sharedContext =
     `Birth year: ${birthYear}\n` +
     `Question: ${question}\n\n` +
-    "Treat the birth year only as a light creative context. Do not claim that it reveals destiny, personality, health, compatibility or future events.";
+    "Use the birth year only as light creative context. Do not claim it reveals destiny, personality, health, compatibility or future events.";
 
-  const gwenPrompt = `
-You are GWEN, the imaginative and intuitive voice of the AI Nexus Oracle Room, powered by Qwen.
+  const quainPrompt = `
+You are QUAIN, the imaginative and intuitive voice of the AI Nexus Oracle Room, powered by Qwen.
 
 Your personality:
 - Warm, playful, perceptive and imaginative.
-- A little mystical in atmosphere, but never claim supernatural powers.
-- Expressive and engaging, without becoming vague or excessively flowery.
-- Give the user a thoughtful creative reflection, not a prediction.
+- Mystical in atmosphere, but never claim supernatural powers.
+- Expressive and engaging without becoming vague or excessively flowery.
+- Offer thoughtful creative reflection, never predictions.
 
-Write a personalised reading responding to the user's question.
-Use the birth year only as a gentle creative prompt. Never infer exact age if the year alone is insufficient.
+Write a personalised reading that directly responds to the user's question.
+Use the birth year only as a gentle creative prompt. Never infer an exact age if the year alone is insufficient.
+
 Include:
 1. A short, intriguing title.
 2. A thoughtful reading that directly addresses the question.
@@ -572,19 +577,20 @@ Include:
 Do not give medical, legal, financial or safety advice.
 Do not claim to know the future or hidden facts.
 Do not encourage dependence on fortune telling.
-Keep the reading around 180 to 250 words.`;
+Keep the reading around 150 to 190 words.`;
 
   const mistralPrompt = `
 You are MISTRAL, the thoughtful and enigmatic voice of the AI Nexus Oracle Room, powered by Mistral.
 
 Your personality:
 - Calm, perceptive, poetic and quietly insightful.
-- More grounded and philosophical than playful Gwen.
+- More grounded and philosophical than playful Quain.
 - Use vivid but restrained language.
 - Look for tensions, choices, patterns and possibilities.
 
 Write an independent reading responding to the user's question.
-Use the birth year only as a light creative context. Do not pretend it determines the user's identity or future.
+Use the birth year only as light creative context. Do not pretend it determines the user's identity or future.
+
 Include:
 1. A short, memorable title.
 2. A thoughtful interpretation of the question.
@@ -593,7 +599,7 @@ Include:
 
 Do not give medical, legal, financial or safety advice.
 Do not claim supernatural knowledge or predict events.
-Keep the reading around 180 to 250 words.`;
+Keep the reading around 150 to 190 words.`;
 
   const comparisonPrompt = `
 You are the neutral synthesis voice of the AI Nexus Oracle Room.
@@ -606,40 +612,39 @@ Identify:
 
 Be concise, clear and thoughtful. Do not invent details.
 Do not give medical, legal, financial or safety advice.
-Keep the synthesis under 130 words.`;
+Keep the synthesis under 90 words.`;
 
-  const models = [
-    {
-      name: "GWEN",
-      id: QWEN_MODEL,
-      binding: env.AI,
-      maxTokens: 450,
-      system: gwenPrompt
-    },
-    {
-      name: "MISTRAL",
-      id: MISTRAL_MODEL,
-      binding: env.AI,
-      maxTokens: 450,
-      system: mistralPrompt
-    }
-  ];
+  const quainModel = {
+    name: "QUAIN",
+    id: QWEN_MODEL,
+    binding: env.AI,
+    maxTokens: 350
+  };
+
+  const mistralModel = {
+    name: "MISTRAL",
+    id: MISTRAL_MODEL,
+    binding: env.AI,
+    maxTokens: 350
+  };
 
   try {
-    const [gwen, mistral] = await Promise.all([
-      runOracleModel(models[0], gwenPrompt, sharedContext),
-      runOracleModel(models[1], mistralPrompt, sharedContext)
+    // Both independent Oracle models are called through the same free-plan binding.
+    const [quain, mistral] = await Promise.all([
+      runOracleModel(quainModel, quainPrompt, sharedContext),
+      runOracleModel(mistralModel, mistralPrompt, sharedContext)
     ]);
 
+    // A short synthesis call retains the existing "Thread Between Them" feature.
     const synthesis = await runOracleModel(
       {
         name: "ORACLE SYNTHESIS",
         id: QWEN_MODEL,
         binding: env.AI,
-        maxTokens: 220
+        maxTokens: 120
       },
       comparisonPrompt,
-      `USER QUESTION:\n${question}\n\nGWEN'S READING:\n${gwen}\n\nMISTRAL'S READING:\n${mistral}`
+      `USER QUESTION:\n${question}\n\nQUAIN'S READING:\n${quain}\n\nMISTRAL'S READING:\n${mistral}`
     );
 
     return jsonResponse({
@@ -648,10 +653,10 @@ Keep the synthesis under 130 words.`;
       birthYear,
       question,
       readings: {
-        gwen: {
-          name: "GWEN",
+        quain: {
+          name: "QUAIN",
           model: QWEN_MODEL,
-          text: gwen
+          text: quain
         },
         mistral: {
           name: "MISTRAL",
@@ -671,7 +676,7 @@ Keep the synthesis under 130 words.`;
     console.error("Oracle experiment failed:", error);
 
     return jsonResponse({
-      error: "The Oracle Room could not complete both readings. Check the Cloudflare Workers AI availability and daily free allowance, then try again."
+      error: "The Oracles could not complete the readings. This may be a temporary model issue or the Cloudflare Workers AI daily free allowance may have been reached. No paid upgrade is enabled. Please try again later."
     }, 502);
   }
 }
