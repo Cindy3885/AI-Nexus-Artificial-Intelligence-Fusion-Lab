@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="theme-color" content="#070b16">
+<meta name="description" content="AI Nexus Debate Chamber. Two AI perspectives debate the future of humanity.">
 <title>AI Nexus | The Debate Chamber</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Space+Grotesk:wght@400;500;600;700&display=swap');
@@ -12,7 +13,6 @@
 :root {
   --bg:#070b16;
   --panel:#0d1425;
-  --panel2:#111c30;
   --line:rgba(145,174,220,.15);
   --muted:#8d9bb3;
   --white:#edf4ff;
@@ -357,8 +357,8 @@ h1 span {
   transition:.3s;
 }
 
-.turn.blue { --agent:var(--blue); }
-.turn.red { --agent:var(--red); }
+.turn.blue { --agent:var(--blue); --glow:var(--blueGlow); }
+.turn.red { --agent:var(--red); --glow:var(--redGlow); }
 
 .turn.current {
   opacity:1;
@@ -555,18 +555,57 @@ h1 span {
   margin-top:14px;
 }
 
+/* COPYRIGHT FOOTER */
 .footer {
   position:relative;
   z-index:1;
-  border-top:1px solid var(--line);
-  padding:27px 5%;
+  border-top:1px solid rgba(56,170,255,.2);
+  padding:35px 5% 30px;
   text-align:center;
   color:#71819a;
   font-size:10px;
   letter-spacing:1px;
+  line-height:1.9;
+  background:rgba(5,9,18,.8);
 }
 
-.footer strong { color:#b6c6db; }
+.footer-brand {
+  color:#b6c6db;
+  font-family:"Space Grotesk",sans-serif;
+  font-size:13px;
+  font-weight:700;
+  letter-spacing:2px;
+}
+
+.footer-tagline {
+  color:#71819a;
+  font-size:9px;
+  letter-spacing:2px;
+  margin-top:5px;
+}
+
+.footer-divider {
+  width:55px;
+  height:1px;
+  background:linear-gradient(90deg,var(--blue),var(--red));
+  margin:20px auto;
+}
+
+.copyright {
+  color:#c3d0e2;
+  font-size:11px;
+  font-weight:600;
+  letter-spacing:.5px;
+}
+
+.ownership {
+  max-width:650px;
+  margin:8px auto 0;
+  color:#71819a;
+  font-size:10px;
+  letter-spacing:.2px;
+  line-height:1.8;
+}
 
 @media(max-width:650px) {
   .topbar { padding:17px 5%; }
@@ -599,7 +638,10 @@ h1 span {
 <header class="topbar">
   <a class="brand" href="./">
     <div class="brand-mark">✳</div>
-    <div class="brand-name">AI NEXUS<span>ARTIFICIAL INTELLIGENCE FUSION LAB</span></div>
+    <div class="brand-name">
+      AI NEXUS
+      <span>ARTIFICIAL INTELLIGENCE FUSION LAB</span>
+    </div>
   </a>
   <a class="top-link" href="./">← RETURN TO THE LAB</a>
 </header>
@@ -740,7 +782,9 @@ h1 span {
       <button class="action secondary" id="replayButton" type="button">↺ REPLAY</button>
     </div>
 
-    <div class="progress"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="progress">
+      <div class="progress-fill" id="progressFill"></div>
+    </div>
   </section>
 
   <section class="verdict" id="verdict">
@@ -764,8 +808,22 @@ h1 span {
 </main>
 
 <footer class="footer">
-  <strong>AI NEXUS</strong> · ARTIFICIAL INTELLIGENCE FUSION LAB<br><br>
-  ONE MISSION. MULTIPLE MODELS. CONNECTED INTELLIGENCE.
+  <div class="footer-brand">AI NEXUS</div>
+  <div class="footer-tagline">ARTIFICIAL INTELLIGENCE FUSION LAB</div>
+  <div class="footer-tagline">ONE MISSION. MULTIPLE MODELS. CONNECTED INTELLIGENCE.</div>
+
+  <div class="footer-divider"></div>
+
+  <div class="copyright">
+    © 2026 Cindy Swigelaar. All rights reserved.
+  </div>
+
+  <div class="ownership">
+    AI Nexus is an independently developed project. Original concept,
+    project design, interface and development by Cindy Swigelaar.
+    Unauthorised copying, reproduction or redistribution of this project
+    or its original content is prohibited without prior written permission.
+  </div>
 </footer>
 
 <script>
@@ -783,7 +841,6 @@ h1 span {
   const voteResult = document.getElementById("voteResult");
 
   let current = 0;
-  let vote = null;
 
   function update() {
     turns.forEach((turn,index) => {
@@ -814,6 +871,7 @@ h1 span {
     if (current >= 3) return;
     current++;
     update();
+
     if (current < 3) {
       document.querySelector(`[data-turn="${current}"]`)
         .scrollIntoView({behavior:"smooth",block:"center"});
@@ -826,16 +884,18 @@ h1 span {
     verdict.classList.remove("visible");
     turns.forEach(turn => turn.classList.remove("current"));
     update();
-    document.querySelector(".arena").scrollIntoView({behavior:"smooth",block:"start"});
+    document.querySelector(".arena")
+      .scrollIntoView({behavior:"smooth",block:"start"});
   });
 
   function castVote(choice) {
-    vote = choice;
     voteBlue.classList.toggle("selected",choice === "blue");
     voteRed.classList.toggle("selected",choice === "red");
+
     voteResult.textContent = choice === "blue"
       ? "Your vote: THE OPTIMIST. You believe responsible innovation can help humanity."
       : "Your vote: THE SCEPTIC. You believe the risks deserve greater caution.";
+
     voteResult.classList.add("visible");
   }
 
