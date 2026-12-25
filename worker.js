@@ -9,6 +9,7 @@ const MAX_ORACLE_QUESTION_LENGTH = 500;
 
 const requestCounts = new Map();
 const arenaRequestCounts = new Map();
+const artRequestCounts = new Map();
 
 const SYSTEM_PROMPT = `
 You are an independent AI model participating in the AI Nexus Council.
@@ -1147,6 +1148,174 @@ The move must be an integer matching one of the available cell indexes.
   }
 }
 
+// ============================================================
+// EXPERIMENT 006: AI ART DUEL
+// Artist 1: FLUX.1 Schnell
+// Artist 2: FLUX.2 Klein 4B
+// Existing Cloudflare Workers AI binding: env.AI
+// ============================================================
+
+const ART_DUEL_PROMPT =
+  "Create a beautiful, imaginative painting representing yourself as an AI artist enjoying a day on a sunny beach, with dogs playing happily nearby. Make it visually expressive, warm, detailed and full of personality. This must be an original painting, not a photograph.";
+
+const ART_MODEL_ONE = "@cf/black-forest-labs/flux-1-schnell";
+const ART_MODEL_TWO = "@cf/black-forest-labs/flux-2-klein-4b";
+
+function artImageDataUri(result) {
+  const image = result?.image;
+
+  if (typeof image === "string" && image.trim()) {
+    return `data:image/jpeg;base64,${image}`;
+  }
+
+  if (image instanceof ArrayBuffer || image instanceof Uint8Array) {
+    const bytes = image instanceof Uint8Array
+      ? image
+      : new Uint8Array(image);
+
+    let binary = "";
+    const chunkSize = 8192;
+
+    for (let i = 0; i < bytes.length; i += chunkSize) {
+      binary += String.fromCharCode(
+        ...bytes.subarray(i, i + chunkSize)
+      );
+    }
+
+    return `data:image/jpeg;base64,${btoa(binary)}`;
+  }
+
+  throw new Error("The image model returned no readable image.");
+}
+
+async function generateFluxSchnell(env) {
+  const result = await env.AI.run(ART_MODEL_ONE, {
+    prompt: ART_DUEL_PROMPT,
+    width: 768,
+    height: 512,
+    seed: Math.floor(Math.random() * 2147483647)
+  });
+
+  return artImageDataUri(result);
+}
+
+async function generateFluxKlein(env) {
+  const form = new FormData();
+
+  form.append("prompt", ART_DUEL_PROMPT);
+  form.append("width", "768");
+  form.append("height", "512");
+
+  const formResponse = new Response(form);
+  const contentType = formResponse.headers.get("content-type");
+
+  const result = await env.AI.run(ART_MODEL_TWO, {
+    multipart: {
+      body: formResponse.body,
+      contentType
+    }
+  });
+
+  return artImageDataUri(result);
+}
+
+async function handleArtDuel(request, env) {
+  if (request.method !== "POST") {
+    return jsonResponse({ error: "Method not allowed." }, 405);
+  }
+
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return jsonResponse({
+      error: "The Workers AI binding is not available to this Worker."
+    }, 503);
+  }
+
+  const ip = request.headers.get("CF-Connecting-IP") || "unknown";
+  const now = Date.now();
+  const previous = artRequestCounts.get(ip);
+
+  if (previous && now - previous.start < 60000) {
+    if (previous.count >= 2) {
+      return jsonResponse({
+        error: "Please wait a minute before generating another pair of paintings."
+      }, 429);
+    }
+
+    previous.count++;
+  } else {
+    artRequestCounts.set(ip, { start: now, count: 1 });
+  }
+
+  const started = Date.now();
+
+  const results = await Promise.allSettled([
+    generateFluxSchnell(env),
+    generateFluxKlein(env)
+  ]);
+
+  const artists = [
+    {
+      id: "artist-one",
+      name: "ARTIST ONE",
+      model: ART_MODEL_ONE,
+      result: results[0]
+    },
+    {
+      id: "artist-two",
+      name: "ARTIST TWO",
+      model: ART_MODEL_TWO,
+      result: results[1]
+    }
+  ];
+
+  const images = artists.map(artist => {
+    if (artist.result.status === "fulfilled") {
+      return {
+        id: artist.id,
+        name: artist.name,
+        model: artist.model,
+        status: "success",
+        image: artist.result.value
+      };
+    }
+
+    const error = artist.result.reason?.message ||
+      "This artist could not generate an image.";
+
+    console.error(`AI Art Duel ${artist.name} failed:`, error);
+
+    return {
+      id: artist.id,
+      name: artist.name,
+      model: artist.model,
+      status: "error",
+      error
+    };
+  });
+
+  const successful = images.filter(
+    item => item.status === "success"
+  ).length;
+
+  if (successful === 0) {
+    return jsonResponse({
+      error: "Neither artist could complete the painting.",
+      images
+    }, 502);
+  }
+
+  return jsonResponse({
+    experiment: "AI Nexus Experiment 006",
+    title: "AI Art Duel",
+    prompt: ART_DUEL_PROMPT,
+    images,
+    successful,
+    total: 2,
+    duration_ms: Date.now() - started,
+    privacy: "Images are returned to the visitor's browser. This application does not save them to an AI Nexus database."
+  });
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -1165,6 +1334,10 @@ export default {
 
     if (url.pathname === "/api/arena/move") {
       return handleArenaMove(request, env);
+    }
+
+    if (url.pathname === "/api/art-duel") {
+      return handleArtDuel(request, env);
     }
 
     if (env.ASSETS) {
