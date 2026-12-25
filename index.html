@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b13">
-<meta name="description" content="AI Nexus: four practical AI experiments exploring multi-model intelligence, agent collaboration, creative perspectives and AI debate.">
+<meta name="description" content="AI Nexus: six practical AI experiments exploring multi-model intelligence, agent collaboration, creative perspectives, AI debate, autonomous game-playing agents and AI image generation.">
 <title>AI Nexus | Artificial Intelligence Fusion Lab</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -66,7 +66,9 @@
   top:calc(100% + 17px);
   left:50%;
   z-index:50;
-  width:285px;
+  width:300px;
+  max-height:75vh;
+  overflow-y:auto;
   padding:9px;
   border:1px solid rgba(121,226,232,.2);
   border-radius:12px;
@@ -119,6 +121,16 @@
 .dropdown-number.debate-number {
   border-color:rgba(255,89,125,.3);
   color:#ff829b;
+}
+
+.dropdown-number.arena-number {
+  border-color:rgba(87,190,255,.4);
+  color:#78caff;
+}
+
+.dropdown-number.art-number {
+  border-color:rgba(232,166,255,.4);
+  color:#e5aaff;
 }
 
 .dropdown-copy strong {
@@ -200,12 +212,34 @@
   border-color:rgba(255,89,125,.25);
 }
 
+.experiment-card.arena-card {
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(56,170,255,.16),transparent 50%),
+    linear-gradient(145deg,#102033,#0c1422);
+  border-color:rgba(87,190,255,.25);
+}
+
+.experiment-card.art-card {
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(205,119,255,.15),transparent 50%),
+    linear-gradient(145deg,#21162e,#0d1321);
+  border-color:rgba(205,119,255,.25);
+}
+
 .experiment-card:hover.oracle-card {
   border-color:rgba(169,154,255,.6);
 }
 
 .experiment-card:hover.debate-card {
   border-color:rgba(255,89,125,.65);
+}
+
+.experiment-card:hover.arena-card {
+  border-color:rgba(87,190,255,.65);
+}
+
+.experiment-card:hover.art-card {
+  border-color:rgba(205,119,255,.65);
 }
 
 .experiment-card-top {
@@ -227,6 +261,14 @@
 
 .debate-card .experiment-card-number {
   color:#ff829b;
+}
+
+.arena-card .experiment-card-number {
+  color:#78caff;
+}
+
+.art-card .experiment-card-number {
+  color:#e5aaff;
 }
 
 .experiment-card h3 {
@@ -272,6 +314,30 @@
 
 .debate-card .experiment-card-link {
   color:#ff9caf;
+}
+
+.arena-card .experiment-card-link {
+  color:#78caff;
+}
+
+.art-card .experiment-card-link {
+  color:#e5aaff;
+}
+
+/* Experiment status labels */
+
+.tag.experimental {
+  display:inline-flex;
+  align-items:center;
+  padding:5px 8px;
+  border:1px solid rgba(255,190,100,.3);
+  border-radius:20px;
+  background:rgba(255,190,100,.07);
+  color:#ffc77e;
+  font-size:8px;
+  font-weight:700;
+  letter-spacing:.7px;
+  white-space:nowrap;
 }
 
 /* Debate preview */
@@ -488,6 +554,7 @@
     position:static;
     display:none;
     width:100%;
+    max-height:55vh;
     margin:5px 0 8px;
     padding:7px;
     opacity:1;
@@ -527,6 +594,14 @@
 
   .debate-preview-visual {
     min-height:190px;
+  }
+
+  .experiment-card-bottom {
+    align-items:flex-start;
+  }
+
+  .experiment-card-bottom small {
+    max-width:65%;
   }
 }
 </style>
@@ -581,11 +656,29 @@
           </span>
         </a>
 
-        <a href="#debate">
+        <a href="debate.html">
           <span class="dropdown-number debate-number">004</span>
           <span class="dropdown-copy">
             <strong>AI Debate Chamber</strong>
             <small>Two opposing perspectives. Three turns.</small>
+          </span>
+        </a>
+
+        <div class="dropdown-divider"></div>
+
+        <a href="arena.html">
+          <span class="dropdown-number arena-number">005</span>
+          <span class="dropdown-copy">
+            <strong>AI Agent Arena</strong>
+            <small>Two AI agents. One live Tic-Tac-Toe match.</small>
+          </span>
+        </a>
+
+        <a href="art.html">
+          <span class="dropdown-number art-number">006</span>
+          <span class="dropdown-copy">
+            <strong>AI Art Duel</strong>
+            <small>One creative prompt. Three image models.</small>
           </span>
         </a>
       </div>
@@ -604,7 +697,7 @@
     <div>
       <div class="eyebrow">EXPLORE · EXPERIMENT · CONNECT</div>
       <h1>Intelligence is better<br>when it <em>connects.</em></h1>
-      <p class="lead">One mission. Multiple models. Connected intelligence. Explore practical AI experiments that test how models think, collaborate, challenge one another and produce useful results.</p>
+      <p class="lead">One mission. Multiple models. Connected intelligence. Explore practical AI experiments that test how models think, collaborate, challenge one another, play, create and produce useful results.</p>
 
       <div class="actions">
         <a class="primary" href="#experiment-map">Explore the experiments <b>↗</b></a>
@@ -637,14 +730,14 @@
     <div><i>04</i><b>HUMAN-LED</b><small>People stay in control of consequential actions.</small></div>
   </section>
 
-  <!-- FOUR ACTUAL EXPERIMENTS -->
+  <!-- SIX EXPERIMENTS -->
   <section class="section experiment-map" id="experiment-map">
     <div class="section-head">
       <div>
         <div class="eyebrow">THE AI NEXUS EXPERIMENTS</div>
-        <h2>Four experiments.<br><em>One connected lab.</em></h2>
+        <h2>Six experiments.<br><em>One connected lab.</em></h2>
       </div>
-      <p>Each experiment explores a different part of artificial intelligence. Select an experiment to enter its working demonstration or documented replay.</p>
+      <p>Six experiments explore different parts of artificial intelligence, from multi-model reasoning and agent collaboration to competitive decision-making and creative image generation. Select an experiment to enter its demonstration or documented replay.</p>
     </div>
 
     <div class="experiment-cards">
@@ -688,7 +781,7 @@
         </div>
       </a>
 
-      <a class="experiment-card debate-card" href="#debate">
+      <a class="experiment-card debate-card" href="debate.html">
         <div class="experiment-card-top">
           <span class="experiment-card-number">EXPERIMENT 004</span>
           <span class="tag live">DEBATE REPLAY</span>
@@ -698,6 +791,32 @@
         <div class="experiment-card-bottom">
           <small>The Optimist · The Sceptic · Final verdict</small>
           <span class="experiment-card-link">Enter Debate ↗</span>
+        </div>
+      </a>
+
+      <a class="experiment-card arena-card" href="arena.html">
+        <div class="experiment-card-top">
+          <span class="experiment-card-number">EXPERIMENT 005</span>
+          <span class="tag experimental">EXPERIMENTAL</span>
+        </div>
+        <h3>AI Agent Arena</h3>
+        <p>Two AI agents compete in a live Tic-Tac-Toe match. Watch their moves, compare their reasoning and see which agent wins.</p>
+        <div class="experiment-card-bottom">
+          <small>Groq · GPT-OSS 20B / 120B fallback · NVIDIA Nemotron</small>
+          <span class="experiment-card-link">Enter the Arena ↗</span>
+        </div>
+      </a>
+
+      <a class="experiment-card art-card" href="art.html">
+        <div class="experiment-card-top">
+          <span class="experiment-card-number">EXPERIMENT 006</span>
+          <span class="tag experimental">EXPERIMENTAL</span>
+        </div>
+        <h3>AI Art Duel</h3>
+        <p>Give three AI image models the same creative prompt. Compare their artistic interpretations, visual styles and results.</p>
+        <div class="experiment-card-bottom">
+          <small>FLUX.1 Schnell · FLUX.2 Klein 4B · FLUX.2 Klein 9B</small>
+          <span class="experiment-card-link">Enter the Art Duel ↗</span>
         </div>
       </a>
 
@@ -1010,6 +1129,104 @@
     </div>
   </section>
 
+  <!-- EXPERIMENT 005: AI AGENT ARENA -->
+  <section class="debate-preview" id="arena-preview" style="
+    border-color:rgba(87,190,255,.25);
+    background:
+      radial-gradient(ellipse at 85% 45%,rgba(56,170,255,.14),transparent 38%),
+      radial-gradient(ellipse at 10% 15%,rgba(120,100,220,.12),transparent 40%),
+      #0c1321;
+  ">
+    <div class="debate-preview-copy">
+      <div class="eyebrow" style="color:#78caff">EXPERIMENT 005 · AI AGENT COMPETITION</div>
+      <h2>Enter the<br><em style="color:#78caff">AI Agent Arena.</em></h2>
+      <p>Two AI agents. One Tic-Tac-Toe board. Watch each model analyse the available moves, make its own decision and compete for the win. No random moves or silent substitutions.</p>
+
+      <div class="debate-preview-meta">
+        <span><i class="blue-dot"></i> GROQ · GPT-OSS</span>
+        <span><i class="red-dot"></i> NVIDIA NEMOTRON</span>
+        <span>LIVE MATCH</span>
+      </div>
+
+      <a class="debate-launch" href="arena.html" style="border-color:rgba(87,190,255,.55);background:linear-gradient(110deg,rgba(38,119,181,.35),rgba(72,75,160,.25))">Enter the Arena <b>↗</b></a>
+      <small class="debate-preview-note">Agent X: GPT-OSS 20B primary, 120B fallback if required. Agent O: NVIDIA Nemotron 3.5 Lightning.</small>
+    </div>
+
+    <div class="debate-preview-visual" aria-label="Two AI agents competing">
+      <div class="debate-orb blue-orb" style="border-color:#38aaff;color:#8bd4ff">
+        <span>AGENT X</span>
+        <b>X</b>
+        <small>GROQ</small>
+      </div>
+      <div class="debate-vs">VS</div>
+      <div class="debate-orb red-orb" style="border-color:#a99aff;color:#c3b7ff">
+        <span>AGENT O</span>
+        <b>O</b>
+        <small>NVIDIA</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIMENT 006: AI ART DUEL -->
+  <section class="debate-preview" id="art-preview" style="
+    border-color:rgba(205,119,255,.25);
+    background:
+      radial-gradient(ellipse at 85% 45%,rgba(205,119,255,.14),transparent 38%),
+      radial-gradient(ellipse at 10% 15%,rgba(255,170,190,.1),transparent 40%),
+      #0c1321;
+  ">
+    <div class="debate-preview-copy">
+      <div class="eyebrow" style="color:#e5aaff">EXPERIMENT 006 · AI IMAGE GENERATION</div>
+      <h2>Enter the<br><em style="color:#e5aaff">AI Art Duel.</em></h2>
+      <p>One creative prompt. Three image-generation models. Each artist interprets the same idea in its own way. Compare the results and discover how different models approach visual creativity.</p>
+
+      <div class="debate-preview-meta">
+        <span>FLUX.1 SCHNELL</span>
+        <span>FLUX.2 KLEIN 4B</span>
+        <span>FLUX.2 KLEIN 9B</span>
+      </div>
+
+      <a class="debate-launch" href="art.html" style="border-color:rgba(205,119,255,.55);background:linear-gradient(110deg,rgba(128,67,180,.35),rgba(170,70,130,.25))">Enter the Art Duel <b>↗</b></a>
+      <small class="debate-preview-note">Three model attempts using the existing Cloudflare Workers AI binding. Results are returned to the browser.</small>
+    </div>
+
+    <div class="debate-preview-visual" aria-label="Three creative AI image models">
+      <div class="debate-orb" style="
+        width:clamp(82px,11vw,125px);
+        border:1px solid #b88cff;
+        color:#d4b5ff;
+        background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),transparent 55%),#21162e;
+        box-shadow:0 0 30px rgba(184,140,255,.18),inset 0 0 24px rgba(184,140,255,.1);
+      ">
+        <span>01</span>
+        <b style="font-size:clamp(29px,4vw,45px)">S</b>
+        <small>SCHNELL</small>
+      </div>
+      <div class="debate-orb" style="
+        width:clamp(82px,11vw,125px);
+        border:1px solid #e58bce;
+        color:#f1b5df;
+        background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),transparent 55%),#29162b;
+        box-shadow:0 0 30px rgba(229,139,206,.18),inset 0 0 24px rgba(229,139,206,.1);
+      ">
+        <span>02</span>
+        <b style="font-size:clamp(29px,4vw,45px)">4B</b>
+        <small>KLEIN</small>
+      </div>
+      <div class="debate-orb" style="
+        width:clamp(82px,11vw,125px);
+        border:1px solid #e6b16d;
+        color:#ffd49c;
+        background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),transparent 55%),#292016;
+        box-shadow:0 0 30px rgba(230,177,109,.18),inset 0 0 24px rgba(230,177,109,.1);
+      ">
+        <span>03</span>
+        <b style="font-size:clamp(29px,4vw,45px)">9B</b>
+        <small>KLEIN</small>
+      </div>
+    </div>
+  </section>
+
   <!-- STATUS AND TRANSPARENCY -->
   <section class="status" id="status">
     <div class="eyebrow">HOW WE REPORT PROGRESS</div>
@@ -1035,6 +1252,11 @@
       <div>
         <b class="tag live">OPERATIONAL</b>
         <small>Working in the deployed experience.</small>
+      </div>
+
+      <div>
+        <b class="tag experimental">EXPERIMENTAL</b>
+        <small>Built for testing; operational status still being verified.</small>
       </div>
     </div>
   </section>
@@ -1072,7 +1294,9 @@
 <script src="oracle.js"></script>
 
 <script>
-/* Experiments dropdown */
+/* =========================================
+   EXPERIMENTS DROPDOWN
+========================================= */
 (() => {
   const dropdown = document.getElementById("experiments-dropdown");
   const toggle = document.getElementById("experiments-toggle");
@@ -1113,6 +1337,36 @@
       toggle.setAttribute("aria-expanded", "false");
       toggle.focus();
     }
+  });
+})();
+
+/* =========================================
+   MOBILE NAVIGATION
+   Keeps the mobile menu accessible and
+   closes it when a normal navigation link
+   is selected.
+========================================= */
+(() => {
+  const menuToggle = document.getElementById("menu-toggle");
+  const nav = document.getElementById("main-nav");
+
+  if (!menuToggle || !nav) return;
+
+  menuToggle.addEventListener("click", () => {
+    const open = nav.classList.toggle("open");
+    menuToggle.setAttribute("aria-expanded", String(open));
+    menuToggle.setAttribute(
+      "aria-label",
+      open ? "Close navigation" : "Open navigation"
+    );
+  });
+
+  nav.querySelectorAll('a[href^="#"]').forEach((link) => {
+    link.addEventListener("click", () => {
+      nav.classList.remove("open");
+      menuToggle.setAttribute("aria-expanded", "false");
+      menuToggle.setAttribute("aria-label", "Open navigation");
+    });
   });
 })();
 </script>
