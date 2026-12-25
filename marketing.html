@@ -1,0 +1,220 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b13">
+<meta name="description" content="AI Nexus Experiment 007: one product brief, three independent AI marketing concepts.">
+<title>AI Marketing Showdown | AI Nexus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#080b13;--line:rgba(164,180,224,.15);--muted:#929db8;--text:#edf1ff;--blue:#79baff;--purple:#b59aff;--pink:#e6a2d7;--green:#79dfb5}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 50% -20%,rgba(87,103,190,.2),transparent 48%),var(--bg);color:var(--text);font-family:"DM Sans",sans-serif}
+.page{width:min(1280px,calc(100% - 36px));margin:auto;padding:26px 0 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;padding-bottom:22px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none;font-family:Manrope,sans-serif;font-weight:800;letter-spacing:1.4px}
+.mark{display:grid;place-items:center;width:39px;height:39px;border-radius:12px;background:linear-gradient(135deg,#548cff,#a16ce8);font-size:20px}
+.brand small{display:block;margin-top:3px;color:var(--muted);font:700 9px "DM Sans";letter-spacing:2px}
+.back{color:var(--muted);font-size:12px;text-decoration:none}
+.hero{text-align:center;max-width:850px;margin:58px auto 35px}
+.tag{display:inline-flex;gap:8px;align-items:center;padding:8px 13px;border:1px solid rgba(142,158,255,.27);border-radius:30px;color:#c9d0ff;background:rgba(100,116,220,.09);font-size:10px;font-weight:700;letter-spacing:1.7px}
+.dot{width:7px;height:7px;border-radius:50%;background:var(--green);box-shadow:0 0 10px var(--green)}
+h1{margin:20px 0 12px;font:800 clamp(40px,7vw,72px)/1.05 Manrope;letter-spacing:-3px}
+h1 span{color:transparent;background:linear-gradient(100deg,#70baff,#b69aff 65%,#e8a6dc);background-clip:text;-webkit-background-clip:text}
+.intro{max-width:680px;margin:auto;color:var(--muted);font-size:14px;line-height:1.9}
+.chips{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin-top:22px}
+.chip{padding:8px 11px;border:1px solid var(--line);border-radius:30px;color:#b7c2dd;font-size:9px;font-weight:700;letter-spacing:1px}
+.brief{max-width:980px;margin:0 auto 32px;padding:25px;border:1px solid var(--line);border-radius:18px;background:linear-gradient(130deg,rgba(20,27,48,.96),rgba(17,19,39,.94))}
+.section-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:19px}
+.section-head h2{margin:0;font:800 18px Manrope}
+.section-head span{color:var(--purple);font-size:9px;font-weight:800;letter-spacing:1.5px}
+.fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px}
+.field{display:flex;flex-direction:column;gap:7px}
+.field.full{grid-column:1/-1}
+.field label{color:#bac5df;font-size:10px;font-weight:700;letter-spacing:1px;text-transform:uppercase}
+.field input,.field textarea,.field select{width:100%;border:1px solid rgba(164,180,224,.2);border-radius:10px;background:#0b1020;color:var(--text);padding:12px 13px;font:13px "DM Sans";outline:none}
+.field textarea{min-height:82px;resize:vertical;line-height:1.6}
+.field input:focus,.field textarea:focus,.field select:focus{border-color:#8e91e9;box-shadow:0 0 0 3px rgba(142,145,233,.12)}
+.hint{color:#7f8ba7;font-size:10px;line-height:1.6}
+.brief-foot{display:flex;justify-content:space-between;gap:16px;align-items:center;margin-top:18px;padding-top:16px;border-top:1px solid var(--line);color:#8591ad;font-size:10px;line-height:1.7}
+.action{text-align:center;margin:26px 0 30px}
+.go{display:inline-flex;justify-content:center;align-items:center;gap:10px;min-width:275px;padding:16px 22px;border:0;border-radius:12px;color:white;background:linear-gradient(105deg,#477fe9,#9169dc);font:800 13px Manrope;cursor:pointer}
+.go:disabled{opacity:.55;cursor:wait}
+.action-note{margin-top:10px;color:var(--muted);font-size:10px;line-height:1.7}
+.status{display:none;max-width:850px;margin:0 auto 25px;padding:13px 16px;border:1px solid var(--line);border-radius:10px;background:rgba(22,29,49,.8);color:#cbd4ee;font-size:12px;line-height:1.7;text-align:center}
+.status.show{display:block}
+.status.error{border-color:rgba(255,133,143,.35);color:#ffadb3}
+.status.success{border-color:rgba(104,217,173,.3);color:#9ce8c9}
+.results-head{display:flex;justify-content:space-between;align-items:end;gap:15px;margin:38px 0 17px}
+.results-head h2{margin:0;font:800 21px Manrope}
+.results-head p{margin:6px 0 0;color:var(--muted);font-size:11px}
+.results-head>span{color:var(--muted);font-size:9px;letter-spacing:1.3px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.card{min-width:0;overflow:hidden;border:1px solid var(--line);border-radius:16px;background:linear-gradient(145deg,rgba(23,29,49,.98),rgba(13,17,31,.98))}
+.card.one{--accent:var(--blue)}.card.two{--accent:var(--purple)}.card.three{--accent:var(--pink)}
+.card-head{display:flex;justify-content:space-between;align-items:center;padding:17px 17px 12px;gap:10px}
+.card-name{font:800 13px Manrope}
+.model{margin-top:5px;color:var(--muted);font-size:9px;overflow-wrap:anywhere}
+.num{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border:1px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:10px;color:var(--accent);font:800 13px Manrope}
+.concept{padding:0 17px 13px;color:#8996b1;font-size:10px;line-height:1.6}
+.creative{position:relative;aspect-ratio:4/5;min-height:280px;display:grid;place-items:center;overflow:hidden;background:#090d19;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.creative img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:none}
+.creative img.loaded{display:block}
+.loading-placeholder{padding:25px;text-align:center;color:#78839f;font-size:11px;line-height:1.8}
+.loading-placeholder b{display:block;margin-bottom:10px;color:var(--accent);font:800 28px Manrope}
+.ad-copy{padding:17px}
+.ad-kicker{color:var(--accent);font-size:9px;font-weight:800;letter-spacing:1.5px}
+.ad-copy h3{margin:8px 0;font:800 21px/1.2 Manrope}
+.ad-copy p{margin:0;color:#aab5ce;font-size:11px;line-height:1.7}
+.benefit{margin-top:13px;padding:11px;border:1px solid var(--line);border-radius:9px;color:#d6def2;font-size:10px;line-height:1.6}
+.cta{display:inline-block;margin-top:13px;padding:9px 13px;border-radius:7px;background:var(--accent);color:#0a1020;font-size:9px;font-weight:800;letter-spacing:.7px}
+.card-foot{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:13px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:9px}
+.download{border:1px solid var(--line);border-radius:7px;padding:7px 9px;background:rgba(255,255,255,.04);color:#dce5fa;font-size:9px;cursor:pointer}
+.download:disabled{opacity:.35;cursor:not-allowed}
+.method{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:28px}
+.method div{padding:15px;border:1px solid var(--line);border-radius:11px;background:rgba(255,255,255,.02)}
+.method b{display:block;margin-bottom:6px;color:#d7dff2;font-size:9px;letter-spacing:1px}
+.method span{color:#8792ac;font-size:10px;line-height:1.7}
+.note{max-width:900px;margin:25px auto 0;color:#7f89a3;font-size:10px;line-height:1.8;text-align:center}
+footer{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);color:#737d97;font-size:10px;line-height:1.8;text-align:center}
+footer strong{color:#aab5d2}
+@media(max-width:950px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card:last-child{grid-column:1/-1}.card:last-child .creative{aspect-ratio:16/10}}
+@media(max-width:620px){.page{width:calc(100% - 24px);padding-top:17px}.hero{margin-top:43px}h1{letter-spacing:-2px}.fields,.grid,.method{grid-template-columns:1fr}.field.full{grid-column:auto}.card:last-child{grid-column:auto}.card:last-child .creative{aspect-ratio:4/5}.brief{padding:17px}.brief-foot,.results-head{align-items:flex-start;flex-direction:column}.creative{min-height:250px}.brand{font-size:13px}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="topbar">
+<a class="brand" href="index.html"><span class="mark">✳</span><span>AI NEXUS<small>ARTIFICIAL INTELLIGENCE FUSION LAB</small></span></a>
+<a class="back" href="index.html">← Back to the Lab</a>
+</header>
+<section class="hero">
+<div class="tag"><span class="dot"></span>EXPERIMENT 007 · AI MARKETING SHOWDOWN</div>
+<h1>One product.<br><span>Three campaigns.</span></h1>
+<p class="intro">Give three image-generation models the exact same product brief. Each creates an independent visual marketing concept. Compare their creative direction, product presentation and commercial appeal.</p>
+<div class="chips"><span class="chip">ONE SHARED PRODUCT BRIEF</span><span class="chip">3 INDEPENDENT MODELS</span><span class="chip">SIDE-BY-SIDE COMPARISON</span></div>
+</section>
+<section class="brief">
+<div class="section-head"><h2>The product brief</h2><span>THE SAME INPUT FOR ALL THREE</span></div>
+<div class="fields">
+<div class="field"><label for="product">Product name *</label><input id="product" maxlength="70" value="AERIS Insulated Travel Bottle" required></div>
+<div class="field"><label for="category">Product category *</label><input id="category" maxlength="70" value="Premium reusable drinkware" required></div>
+<div class="field full"><label for="description">What is the product? *</label><textarea id="description" maxlength="500" required>A premium double-wall stainless-steel travel bottle designed to keep drinks at their ideal temperature while commuting, travelling or exploring outdoors.</textarea></div>
+<div class="field"><label for="audience">Target audience *</label><input id="audience" maxlength="140" value="Design-conscious commuters and travellers"></div>
+<div class="field"><label for="offer">Offer or selling point</label><input id="offer" maxlength="140" value="A considered everyday essential, built to go further"></div>
+<div class="field"><label for="colours">Brand colours</label><input id="colours" maxlength="100" value="Midnight navy, brushed silver and warm sand"></div>
+<div class="field"><label for="style">Campaign direction</label><select id="style"><option value="Premium editorial product campaign">Premium editorial</option><option value="Bold energetic retail advertising campaign">Bold and energetic</option><option value="Minimal modern product design campaign">Minimal and modern</option><option value="Outdoor lifestyle and adventure campaign">Outdoor lifestyle</option><option value="Warm approachable everyday lifestyle campaign">Warm and approachable</option></select></div>
+<div class="field full"><label for="facts">Verified product facts (optional)</label><textarea id="facts" maxlength="350" placeholder="Only enter facts you can verify, for example: 750 ml capacity, stainless steel body, leak-resistant lid. Do not invent specifications."></textarea><span class="hint">Only facts entered here will be presented as product specifications. The experiment will not invent technical claims.</span></div>
+</div>
+<div class="brief-foot"><span>* Required. All three models receive the same visual prompt and product information.</span><span>Test product is fictional. Replace it with any product brief.</span></div>
+</section>
+<section class="action">
+<button class="go" id="generate" type="button">✦ &nbsp; Generate three campaigns</button>
+<div class="action-note">Three separate image-generation requests using the existing Cloudflare Workers AI connection.</div>
+</section>
+<div class="status" id="status" role="status" aria-live="polite"></div>
+<section>
+<div class="results-head"><div><h2>The creative teams</h2><p>Three independent visual interpretations of the same product.</p></div><span>FLUX IMAGE GENERATION</span></div>
+<div class="grid">
+<article class="card one"><div class="card-head"><div><div class="card-name">The Quick Concept Artist</div><div class="model">Black Forest Labs · FLUX.1 Schnell</div></div><div class="num">01</div></div><div class="concept">A fast creative direction, built around immediate visual impact.</div><div class="creative"><div class="loading-placeholder" id="placeholderOne"><b>01</b>Waiting for the product brief.</div><img id="imageOne" alt="Marketing campaign visual generated by FLUX.1 Schnell"></div><div class="ad-copy" id="copyOne"><div class="ad-kicker">CAMPAIGN CONCEPT</div><h3>Your next everyday essential.</h3><p>Product-led creative copy will appear here after the brief is submitted.</p><div class="benefit">Product: AERIS Insulated Travel Bottle</div><span class="cta">DISCOVER THE DIFFERENCE</span></div><div class="card-foot"><span id="resultOne">Awaiting generation</span><button class="download" id="downloadOne" disabled>Download concept</button></div></article>
+<article class="card two"><div class="card-head"><div><div class="card-name">The Design Strategist</div><div class="model">Black Forest Labs · FLUX.2 Klein 4B</div></div><div class="num">02</div></div><div class="concept">A considered product composition, balancing form and brand atmosphere.</div><div class="creative"><div class="loading-placeholder" id="placeholderTwo"><b>02</b>Waiting for the product brief.</div><img id="imageTwo" alt="Marketing campaign visual generated by FLUX.2 Klein 4B"></div><div class="ad-copy" id="copyTwo"><div class="ad-kicker">CAMPAIGN CONCEPT</div><h3>Designed for the in-between.</h3><p>Product-led creative copy will appear here after the brief is submitted.</p><div class="benefit">Product: AERIS Insulated Travel Bottle</div><span class="cta">MAKE IT YOURS</span></div><div class="card-foot"><span id="resultTwo">Awaiting generation</span><button class="download" id="downloadTwo" disabled>Download concept</button></div></article>
+<article class="card three"><div class="card-head"><div><div class="card-name">The Creative Director</div><div class="model">Black Forest Labs · FLUX.2 Klein 9B</div></div><div class="num">03</div></div><div class="concept">A richer visual exploration with its own interpretation of the brief.</div><div class="creative"><div class="loading-placeholder" id="placeholderThree"><b>03</b>Waiting for the product brief.</div><img id="imageThree" alt="Marketing campaign visual generated by FLUX.2 Klein 9B"></div><div class="ad-copy" id="copyThree"><div class="ad-kicker">CAMPAIGN CONCEPT</div><h3>Carry your day differently.</h3><p>Product-led creative copy will appear here after the brief is submitted.</p><div class="benefit">Product: AERIS Insulated Travel Bottle</div><span class="cta">EXPLORE THE PRODUCT</span></div><div class="card-foot"><span id="resultThree">Awaiting generation</span><button class="download" id="downloadThree" disabled>Download concept</button></div></article>
+</div>
+</section>
+<section class="method">
+<div><b>01 · IDENTICAL BRIEF</b><span>Every model receives the same product facts, audience, offer, palette and campaign direction.</span></div>
+<div><b>02 · INDEPENDENT OUTPUTS</b><span>Each image is generated separately. One model's failure does not cancel the other results.</span></div>
+<div><b>03 · HONEST COMPARISON</b><span>Images, failures and actual model IDs are shown individually. No silent substitutions.</span></div>
+</section>
+<p class="note">The three FLUX models generate the campaign visuals. Product headlines, descriptive copy and calls to action are typeset separately in the browser so the final creative remains readable. No additional text model or provider is used. Images are returned to the browser for this session and are not saved to an AI Nexus database.</p>
+<footer><strong>AI NEXUS · EXPERIMENT 007</strong><br>One mission. Multiple models. Connected intelligence.<br>© 2026 Cindy Swigelaar. All rights reserved.</footer>
+</main>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const artists = [
+{id:"artist-one",model:"@cf/black-forest-labs/flux-1-schnell",image:$("imageOne"),placeholder:$("placeholderOne"),result:$("resultOne"),copy:$("copyOne"),download:$("downloadOne"),index:1},
+{id:"artist-two",model:"@cf/black-forest-labs/flux-2-klein-4b",image:$("imageTwo"),placeholder:$("placeholderTwo"),result:$("resultTwo"),copy:$("copyTwo"),download:$("downloadTwo"),index:2},
+{id:"artist-three",model:"@cf/black-forest-labs/flux-2-klein-9b",image:$("imageThree"),placeholder:$("placeholderThree"),result:$("resultThree"),copy:$("copyThree"),download:$("downloadThree"),index:3}
+];
+function status(message,type=""){const el=$("status");el.textContent=message;el.className="status show"+(type?" "+type:"");}
+function getBrief(){
+ const value=id=>$(id).value.trim();
+ const brief={product:value("product"),category:value("category"),description:value("description"),audience:value("audience"),offer:value("offer"),colours:value("colours"),style:value("style"),facts:value("facts")};
+ if(!brief.product||!brief.category||!brief.description)throw new Error("Please complete the product name, category and description.");
+ return brief;
+}
+function safeText(el,tag,text){const node=document.createElement(tag);node.textContent=text;el.append(node);return node;}
+function buildCopy(artist,brief){
+ const headlines=["Make every journey your own.","A better way to carry your day.","Thoughtfully made. Ready for more."];
+ const ctas=["DISCOVER THE DIFFERENCE","MAKE IT YOURS","EXPLORE THE PRODUCT"];
+ artist.copy.replaceChildren();
+ safeText(artist.copy,"div",brief.product.toUpperCase()+" · CAMPAIGN CONCEPT").className="ad-kicker";
+ safeText(artist.copy,"h3",headlines[artist.index-1]);
+ safeText(artist.copy,"p",brief.description);
+ safeText(artist.copy,"div",brief.facts||brief.offer||brief.category).className="benefit";
+ safeText(artist.copy,"span",ctas[artist.index-1]).className="cta";
+}
+function reset(artist,brief){
+ artist.image.removeAttribute("src");artist.image.classList.remove("loaded");
+ artist.placeholder.style.display="block";artist.placeholder.replaceChildren();
+ safeText(artist.placeholder,"b",String(artist.index).padStart(2,"0"));
+ artist.placeholder.append(document.createTextNode("Creating an independent visual concept..."));
+ artist.result.textContent="Generating visual...";
+ artist.download.disabled=true;
+ buildCopy(artist,brief);
+}
+function error(artist,message){
+ artist.image.removeAttribute("src");artist.image.classList.remove("loaded");
+ artist.placeholder.style.display="block";artist.placeholder.replaceChildren();
+ safeText(artist.placeholder,"b","×");
+ artist.placeholder.append(document.createTextNode("This model could not complete its visual."));
+ artist.result.textContent="Generation failed: "+message;
+}
+function display(artist,data){
+ return new Promise(resolve=>{
+  if(typeof data!=="string"||!data.startsWith("data:image/")){error(artist,"No valid image was returned.");resolve(false);return;}
+  artist.image.onload=()=>{artist.placeholder.style.display="none";artist.image.classList.add("loaded");artist.result.textContent="Successful generation · "+artist.model;artist.download.disabled=false;resolve(true);};
+  artist.image.onerror=()=>{error(artist,"The browser could not display the returned image.");resolve(false);};
+  artist.image.src=data;
+ });
+}
+function download(artist){
+ if(!artist.image.src||!artist.image.classList.contains("loaded"))return;
+ const a=document.createElement("a");a.href=artist.image.src;a.download="ai-nexus-marketing-concept-"+artist.index+".jpg";document.body.append(a);a.click();a.remove();
+}
+artists.forEach(a=>a.download.addEventListener("click",()=>download(a)));
+$("generate").addEventListener("click",async()=>{
+ let brief;
+ try{brief=getBrief();}catch(e){status(e.message,"error");return;}
+ const button=$("generate");button.disabled=true;button.textContent="Creating three campaign concepts...";
+ artists.forEach(a=>reset(a,brief));
+ status("The three FLUX models are receiving the same product brief. Each visual is generated independently. This may take a little while.");
+ try{
+  const response=await fetch("/api/marketing-studio",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(brief)});
+  let data;try{data=await response.json();}catch{throw new Error("The server returned an unreadable response.");}
+  if(!response.ok)throw new Error(data.error||"The marketing generation request failed.");
+  const results=Array.isArray(data.images)?data.images:[];
+  let successes=0;
+  for(let i=0;i<artists.length;i++){
+   const artist=artists[i];const item=results.find(x=>x&&(x.id===artist.id||x.model===artist.model))||results[i];
+   if(!item||item.status==="error"||item.error){error(artist,item?.error||"No result was returned for this model.");continue;}
+   if(await display(artist,item.image||item.data))successes++;
+  }
+  if(successes===3)status("All three models generated a visual campaign successfully. Compare their creative direction and product presentation below.","success");
+  else if(successes>0)status(successes+" of 3 models generated successfully. Individual failures are shown on their cards.","error");
+  else status("None of the models returned a usable image. Check the Workers AI binding and account allowance.","error");
+ }catch(e){
+  artists.forEach(a=>error(a,"The request could not be completed."));
+  status(e.message||"The marketing generation request failed.","error");
+ }finally{button.disabled=false;button.textContent="✦  Generate three campaigns";}
+});
+})();
+</script>
+</body>
+</html>
