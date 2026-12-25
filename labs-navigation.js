@@ -77,7 +77,7 @@
     cardContainer.appendChild(card);
   });
 
-  /* Update the heading and introduction for all eleven cards */
+  /* UPDATE THE HEADING AND INTRODUCTION */
 
   const heading = document.querySelector(
     "#experiment-map .section-head h2"
@@ -172,30 +172,30 @@
 
       </div>
 
-      <div class="debate-preview-visual"
+      <div class="debate-preview-visual new-labs-visual"
            aria-label="Four additional AI Nexus experiments">
 
-        <div class="marketing-orb">
+        <div class="new-lab-tile">
           <span>008</span>
-          <b>FLOW</b>
+          <strong>FLOW</strong>
           <small>AUTOMATION</small>
         </div>
 
-        <div class="marketing-orb">
+        <div class="new-lab-tile">
           <span>009</span>
-          <b>DATA</b>
+          <strong>DATA</strong>
           <small>INTELLIGENCE</small>
         </div>
 
-        <div class="marketing-orb">
+        <div class="new-lab-tile">
           <span>010</span>
-          <b>MODEL</b>
+          <strong>MODEL</strong>
           <small>EVALUATION</small>
         </div>
 
-        <div class="marketing-orb">
+        <div class="new-lab-tile">
           <span>011</span>
-          <b>KNOWLEDGE</b>
+          <strong>KNOWLEDGE</strong>
           <small>RETRIEVAL</small>
         </div>
 
@@ -203,6 +203,97 @@
     `;
 
     marketingSection.insertAdjacentElement("afterend", section);
+  }
+
+  /* 4. DEDICATED RESPONSIVE STYLING FOR THE FOUR LAB TILES */
+
+  if (!document.getElementById("new-labs-tile-styles")) {
+    const style = document.createElement("style");
+    style.id = "new-labs-tile-styles";
+
+    style.textContent = `
+      #new-labs-section .new-labs-visual {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        grid-template-rows: repeat(2, minmax(120px, auto));
+        gap: 14px !important;
+        align-content: center;
+        align-items: stretch;
+        justify-items: stretch;
+        width: 100%;
+        min-width: 0;
+        min-height: 260px;
+        position: relative;
+        isolation: isolate;
+      }
+
+      #new-labs-section .new-lab-tile {
+        position: relative;
+        display: flex !important;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        box-sizing: border-box;
+        width: 100%;
+        min-width: 0;
+        min-height: 120px;
+        padding: 16px 10px;
+        overflow: hidden;
+        text-align: center;
+        border: 1px solid rgba(121, 226, 232, 0.28);
+        border-radius: 14px;
+        background: rgba(121, 226, 232, 0.055);
+        transform: none !important;
+      }
+
+      #new-labs-section .new-lab-tile span {
+        display: block;
+        color: #79e2e8;
+        font-size: 11px;
+        line-height: 1.2;
+        letter-spacing: 2px;
+      }
+
+      #new-labs-section .new-lab-tile strong {
+        display: block;
+        max-width: 100%;
+        color: #ffffff;
+        font-size: clamp(15px, 2vw, 21px);
+        line-height: 1.2;
+        letter-spacing: 1px;
+        overflow-wrap: anywhere;
+      }
+
+      #new-labs-section .new-lab-tile small {
+        display: block;
+        max-width: 100%;
+        color: #aab9cb;
+        font-size: 10px;
+        line-height: 1.4;
+        letter-spacing: 1.5px;
+        overflow-wrap: anywhere;
+      }
+
+      @media (max-width: 600px) {
+        #new-labs-section .new-labs-visual {
+          gap: 9px !important;
+          grid-template-rows: repeat(2, minmax(105px, auto));
+          min-height: 219px;
+        }
+
+        #new-labs-section .new-lab-tile {
+          min-height: 105px;
+          padding: 12px 7px;
+        }
+
+        #new-labs-section .new-lab-tile strong {
+          font-size: 15px;
+        }
+      }
+    `;
+
+    document.head.appendChild(style);
   }
 
 })();
