@@ -1,0 +1,658 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b13">
+<meta name="description" content="AI Nexus Automation Studio. Explore real business workflow automation, decision rules and human approval.">
+<title>Automation Studio | AI Nexus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#080b13;
+  --panel:#101727;
+  --panel2:#0c1422;
+  --line:rgba(155,180,220,.15);
+  --text:#edf2ff;
+  --muted:#8997b0;
+  --cyan:#79e2e8;
+  --purple:#b4a1ff;
+  --green:#79e2be;
+  --orange:#ffc77e;
+  --red:#ff829b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  min-height:100vh;
+  background:
+    radial-gradient(ellipse at 15% 0%,rgba(65,125,190,.12),transparent 38%),
+    radial-gradient(ellipse at 90% 30%,rgba(135,85,190,.09),transparent 35%),
+    var(--bg);
+  color:var(--text);
+  font-family:"DM Sans",sans-serif;
+}
+button,input,select,textarea{font:inherit}
+button{cursor:pointer}
+.page{width:min(1120px,calc(100% - 36px));margin:auto;padding:25px 0 65px}
+.topbar{
+  display:flex;justify-content:space-between;align-items:center;
+  gap:20px;padding-bottom:20px;border-bottom:1px solid var(--line)
+}
+.brand{display:flex;align-items:center;gap:11px;color:var(--text);text-decoration:none}
+.brand img{width:39px;height:39px;object-fit:contain}
+.brand b{display:block;font:700 15px "Space Grotesk"}
+.brand small{display:block;margin-top:3px;color:var(--muted);font-size:8px;letter-spacing:1.5px}
+.back{color:var(--cyan);font-size:11px;text-decoration:none}
+.hero{padding:65px 0 38px}
+.eyebrow{color:var(--cyan);font-size:9px;font-weight:700;letter-spacing:2px}
+h1{margin:17px 0;font:700 clamp(42px,7vw,72px)/1.03 "Space Grotesk";letter-spacing:-3px}
+h1 em{color:var(--cyan);font-style:normal}
+.intro{max-width:690px;color:var(--muted);font-size:13px;line-height:1.9}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:23px}
+.chip{
+  padding:7px 10px;border:1px solid var(--line);border-radius:30px;
+  color:#b9c8df;font-size:8px;font-weight:700;letter-spacing:.8px
+}
+.panel{
+  margin-top:22px;padding:25px;border:1px solid var(--line);
+  border-radius:15px;background:linear-gradient(145deg,rgba(18,27,45,.96),rgba(10,15,27,.97))
+}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:22px}
+.panel-head h2{margin:0;font:700 20px "Space Grotesk"}
+.panel-head span{color:var(--muted);font-size:9px;letter-spacing:1px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:17px}
+.field{min-width:0}
+.field.full{grid-column:1/-1}
+label{display:block;margin-bottom:8px;color:#c5d1e6;font-size:10px;font-weight:700}
+input,select,textarea{
+  width:100%;padding:12px 13px;border:1px solid rgba(155,180,220,.2);
+  border-radius:8px;background:#080f1c;color:var(--text);outline:none;
+  font-size:12px
+}
+input:focus,select:focus,textarea:focus{border-color:var(--cyan)}
+textarea{min-height:115px;resize:vertical;line-height:1.7}
+.hint{display:block;margin-top:7px;color:#77869f;font-size:9px;line-height:1.6}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:20px}
+.btn{
+  padding:12px 17px;border:1px solid var(--line);border-radius:8px;
+  background:rgba(255,255,255,.04);color:var(--text);
+  font-size:10px;font-weight:700;transition:.2s
+}
+.btn:hover{border-color:var(--cyan);transform:translateY(-1px)}
+.btn.primary{border-color:var(--cyan);background:var(--cyan);color:#07121a}
+.btn.primary:disabled{opacity:.5;cursor:wait}
+.btn.approve{border-color:rgba(121,226,190,.5);color:var(--green)}
+.btn.reject{border-color:rgba(255,130,155,.4);color:var(--red)}
+.pipeline{
+  display:grid;grid-template-columns:repeat(5,minmax(0,1fr));
+  gap:10px;margin-top:25px
+}
+.stage{
+  position:relative;min-width:0;padding:16px 12px;
+  border:1px solid var(--line);border-radius:10px;background:#0a1220;
+  transition:.2s
+}
+.stage.active{border-color:var(--cyan);box-shadow:0 0 22px rgba(121,226,232,.09)}
+.stage.complete{border-color:rgba(121,226,190,.45)}
+.stage-num{color:var(--cyan);font:700 10px "Space Grotesk"}
+.stage strong{display:block;margin-top:12px;font-size:10px}
+.stage small{display:block;margin-top:7px;color:var(--muted);font-size:8px;line-height:1.6}
+.stage-state{display:block;margin-top:13px;color:#77869f;font-size:8px;font-weight:700;letter-spacing:.8px}
+.stage.complete .stage-state{color:var(--green)}
+.stage.active .stage-state{color:var(--cyan)}
+.result{display:none;margin-top:22px}
+.result.show{display:block}
+.result-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.result-card{padding:17px;border:1px solid var(--line);border-radius:10px;background:#0a1220}
+.result-card small{display:block;color:var(--muted);font-size:8px;letter-spacing:1px}
+.result-card strong{display:block;margin-top:9px;font:700 17px "Space Grotesk"}
+.result-card p{margin:8px 0 0;color:#aebbd0;font-size:10px;line-height:1.7}
+.output{
+  margin-top:15px;padding:19px;border:1px solid rgba(121,226,232,.22);
+  border-radius:10px;background:rgba(121,226,232,.035)
+}
+.output h3{margin:0 0 12px;font:700 15px "Space Grotesk"}
+.output p{margin:0;color:#c4d0e4;font-size:11px;line-height:1.9;white-space:pre-wrap}
+.log{margin-top:16px;padding:17px;border:1px solid var(--line);border-radius:10px;background:#090f1b}
+.log h3{margin:0 0 12px;font:700 13px "Space Grotesk"}
+.log-item{display:flex;gap:10px;padding:9px 0;border-bottom:1px solid rgba(155,180,220,.08)}
+.log-item:last-child{border:0}
+.log-icon{color:var(--green);font-size:11px}
+.log-item p{margin:0;color:#aab8cf;font-size:10px;line-height:1.6}
+.log-item small{display:block;margin-top:3px;color:#71809a;font-size:8px}
+.approval{
+  margin-top:16px;padding:19px;border:1px solid rgba(180,161,255,.25);
+  border-radius:10px;background:rgba(180,161,255,.045)
+}
+.approval h3{margin:0 0 8px;font:700 15px "Space Grotesk"}
+.approval p{color:var(--muted);font-size:10px;line-height:1.8}
+.approval-status{margin-top:12px;color:var(--purple);font-size:10px;font-weight:700}
+.notice{margin-top:25px;color:#78869d;font-size:9px;line-height:1.9}
+footer{margin-top:50px;padding-top:20px;border-top:1px solid var(--line);color:#78869d;text-align:center;font-size:9px;line-height:1.9}
+footer strong{color:#b9c8df}
+@media(max-width:760px){
+  .pipeline{grid-template-columns:1fr 1fr}
+  .stage:last-child{grid-column:1/-1}
+}
+@media(max-width:560px){
+  .page{width:calc(100% - 24px)}
+  .hero{padding-top:45px}
+  .fields,.result-grid{grid-template-columns:1fr}
+  .field.full{grid-column:auto}
+  .panel{padding:17px}
+  .panel-head{align-items:flex-start;flex-direction:column}
+  .pipeline{grid-template-columns:1fr}
+  .stage:last-child{grid-column:auto}
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+
+<header class="topbar">
+  <a class="brand" href="index.html">
+    <img src="logo.png" alt="AI Nexus">
+    <span><b>AI NEXUS</b><small>ARTIFICIAL INTELLIGENCE FUSION LAB</small></span>
+  </a>
+  <a class="back" href="index.html">← Back to the Lab</a>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">LAB 008 · BUSINESS PROCESS AUTOMATION</div>
+  <h1>From enquiry<br>to <em>action.</em></h1>
+  <p class="intro">Build and execute a small business workflow. Submit an enquiry, let the automation engine classify and prioritise it, route it to the correct department and prepare a response. A human remains in control of the final approval.</p>
+  <div class="chips">
+    <span class="chip">LIVE WORKFLOW EXECUTION</span>
+    <span class="chip">RULE-BASED AUTOMATION</span>
+    <span class="chip">HUMAN APPROVAL</span>
+    <span class="chip">NO EXTERNAL SERVICES</span>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Configure your workflow input</h2>
+    <span>BUSINESS ENQUIRY INTAKE</span>
+  </div>
+
+  <form id="workflowForm">
+    <div class="fields">
+      <div class="field">
+        <label for="customer">Customer or contact name</label>
+        <input id="customer" maxlength="70" placeholder="e.g. Jordan Smith" required>
+      </div>
+
+      <div class="field">
+        <label for="channel">Enquiry channel</label>
+        <select id="channel">
+          <option>Website form</option>
+          <option>Email</option>
+          <option>WhatsApp</option>
+          <option>Social media</option>
+          <option>Telephone</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="urgency">Customer urgency</label>
+        <select id="urgency">
+          <option value="normal">Normal</option>
+          <option value="high">High</option>
+          <option value="low">Low</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="reference">Reference number (optional)</label>
+        <input id="reference" maxlength="40" placeholder="e.g. ENQ-1042">
+      </div>
+
+      <div class="field full">
+        <label for="message">Customer enquiry</label>
+        <textarea id="message" maxlength="1200" placeholder="Describe the customer's request, issue or question..." required></textarea>
+        <span class="hint">Use fictional or non-sensitive information. This demonstration processes the enquiry locally in your browser.</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn primary" id="runButton" type="submit">▶ Run automation</button>
+      <button class="btn" id="sampleButton" type="button">Load sample enquiry</button>
+      <button class="btn" id="resetButton" type="button">Reset</button>
+    </div>
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Workflow execution</h2>
+    <span id="workflowStatus">READY FOR INPUT</span>
+  </div>
+
+  <div class="pipeline" id="pipeline">
+    <div class="stage" data-stage="0">
+      <span class="stage-num">01</span>
+      <strong>Intake</strong>
+      <small>Validate incoming enquiry.</small>
+      <span class="stage-state">WAITING</span>
+    </div>
+    <div class="stage" data-stage="1">
+      <span class="stage-num">02</span>
+      <strong>Classification</strong>
+      <small>Identify the enquiry category.</small>
+      <span class="stage-state">WAITING</span>
+    </div>
+    <div class="stage" data-stage="2">
+      <span class="stage-num">03</span>
+      <strong>Prioritisation</strong>
+      <small>Calculate urgency and priority.</small>
+      <span class="stage-state">WAITING</span>
+    </div>
+    <div class="stage" data-stage="3">
+      <span class="stage-num">04</span>
+      <strong>Routing</strong>
+      <small>Assign the correct department.</small>
+      <span class="stage-state">WAITING</span>
+    </div>
+    <div class="stage" data-stage="4">
+      <span class="stage-num">05</span>
+      <strong>Response draft</strong>
+      <small>Prepare a response for review.</small>
+      <span class="stage-state">WAITING</span>
+    </div>
+  </div>
+
+  <div class="result" id="result">
+    <div class="result-grid">
+      <article class="result-card">
+        <small>CLASSIFICATION</small>
+        <strong id="categoryResult">-</strong>
+        <p id="categoryReason"></p>
+      </article>
+      <article class="result-card">
+        <small>PRIORITY</small>
+        <strong id="priorityResult">-</strong>
+        <p id="priorityReason"></p>
+      </article>
+      <article class="result-card">
+        <small>ROUTING DESTINATION</small>
+        <strong id="routeResult">-</strong>
+        <p id="routeReason"></p>
+      </article>
+    </div>
+
+    <article class="output">
+      <h3>Prepared customer response</h3>
+      <p id="draftOutput"></p>
+      <div class="actions">
+        <button class="btn" id="copyButton" type="button">Copy response</button>
+        <button class="btn" id="downloadButton" type="button">Download execution record</button>
+      </div>
+    </article>
+
+    <div class="log">
+      <h3>Execution log</h3>
+      <div id="executionLog"></div>
+    </div>
+
+    <div class="approval">
+      <div class="eyebrow">HUMAN-IN-THE-LOOP CHECKPOINT</div>
+      <h3>Review before taking action</h3>
+      <p>The workflow has prepared its result. Review the classification, routing and proposed response before recording your decision.</p>
+      <div class="actions">
+        <button class="btn approve" id="approveButton" type="button">✓ Approve response</button>
+        <button class="btn reject" id="rejectButton" type="button">✕ Reject response</button>
+      </div>
+      <div class="approval-status" id="approvalStatus">AWAITING HUMAN DECISION</div>
+    </div>
+  </div>
+</section>
+
+<p class="notice">
+  <strong>Implementation disclosure:</strong> This laboratory executes a real, browser-based rules engine. It validates input, classifies enquiries using keyword rules, calculates priority, routes the item and prepares a templated response. It does not send emails, contact customers, update a CRM or connect to an external automation provider. Approval records the human decision within this session. No enquiry is uploaded to an AI service or saved to an AI Nexus database.
+</p>
+
+<footer>
+  <strong>AI NEXUS · LAB 008</strong><br>
+  One mission. Multiple models. Connected intelligence.<br>
+  © 2026 Cindy Swigelaar. All rights reserved.
+</footer>
+
+</main>
+
+<script>
+(() => {
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+let currentRun = null;
+
+const rules = [
+  {
+    category:"Order & delivery",
+    department:"Order Support",
+    keywords:["order","delivery","tracking","parcel","shipment","courier","late","dispatch","where is my"],
+    reason:"The enquiry contains order, delivery or tracking-related language."
+  },
+  {
+    category:"Billing & payments",
+    department:"Accounts",
+    keywords:["invoice","payment","billing","refund","charged","receipt","account","overcharged"],
+    reason:"The enquiry contains billing, payment or refund-related language."
+  },
+  {
+    category:"Complaint & product issue",
+    department:"Customer Support",
+    keywords:["complaint","broken","damaged","faulty","defect","wrong item","not working","unhappy"],
+    reason:"The enquiry describes a complaint, damaged item or product problem."
+  },
+  {
+    category:"Quotation & sales",
+    department:"Sales",
+    keywords:["quote","quotation","price","pricing","cost","availability","product","purchase","buy"],
+    reason:"The enquiry contains a sales, pricing or product enquiry."
+  },
+  {
+    category:"Supplier & purchasing",
+    department:"Procurement",
+    keywords:["supplier","vendor","purchase order","stock","reorder","procurement","inventory"],
+    reason:"The enquiry relates to suppliers, purchasing or stock."
+  }
+];
+
+function classify(message){
+  const text=message.toLowerCase();
+
+  for(const rule of rules){
+    const matched=rule.keywords.filter(word=>text.includes(word));
+
+    if(matched.length){
+      return {
+        category:rule.category,
+        department:rule.department,
+        reason:rule.reason,
+        matched
+      };
+    }
+  }
+
+  return {
+    category:"General enquiry",
+    department:"General Administration",
+    reason:"No specialised category matched. The enquiry is routed for general review.",
+    matched:[]
+  };
+}
+
+function prioritise(message,selectedUrgency){
+  const text=message.toLowerCase();
+  const urgentWords=["urgent","asap","immediately","critical","blocked","cannot work","unable to","emergency","today","damaged"];
+
+  const matches=urgentWords.filter(word=>text.includes(word));
+
+  if(selectedUrgency==="high"||matches.length){
+    return {
+      level:"HIGH",
+      reason:selectedUrgency==="high"
+        ?"The submitter marked this enquiry as high urgency."
+        :"Urgency keywords were detected: "+matches.join(", ")+".",
+      sla:"Target review: within 1 business hour."
+    };
+  }
+
+  if(selectedUrgency==="low"){
+    return {
+      level:"LOW",
+      reason:"The submitter marked this enquiry as low urgency.",
+      sla:"Target review: within 2 business days."
+    };
+  }
+
+  return {
+    level:"NORMAL",
+    reason:"No high-priority trigger was detected.",
+    sla:"Target review: within 1 business day."
+  };
+}
+
+function createDraft(customer,category,department,priority,reference){
+  const greeting=customer?"Hi "+customer+",":"Hello,";
+
+  const referenceLine=reference
+    ?"\n\nReference: "+reference
+    :"";
+
+  let body="";
+
+  if(category==="Order & delivery"){
+    body="Thank you for contacting us about your order. Our Order Support team will review the delivery information and check the current status.";
+  }else if(category==="Billing & payments"){
+    body="Thank you for getting in touch. Our Accounts team will review the billing or payment query and check the relevant account information.";
+  }else if(category==="Complaint & product issue"){
+    body="Thank you for bringing this to our attention. Our Customer Support team will review the issue and assess the next appropriate steps.";
+  }else if(category==="Quotation & sales"){
+    body="Thank you for your interest. Our Sales team will review your enquiry and prepare the relevant product or quotation information.";
+  }else if(category==="Supplier & purchasing"){
+    body="Thank you for contacting us. Our Procurement team will review the supplier or purchasing request and assess the next steps.";
+  }else{
+    body="Thank you for contacting us. Your enquiry has been directed to our General Administration team for review.";
+  }
+
+  return greeting+"\n\n"+body+referenceLine+"\n\nWe have recorded your enquiry for review. A team member will follow up according to its assigned priority.\n\nKind regards,\nThe Business Team";
+}
+
+function setStage(index,state){
+  const stage=document.querySelector('[data-stage="'+index+'"]');
+  if(!stage)return;
+
+  stage.classList.remove("active","complete");
+
+  if(state==="active"){
+    stage.classList.add("active");
+    stage.querySelector(".stage-state").textContent="PROCESSING";
+  }else if(state==="complete"){
+    stage.classList.add("complete");
+    stage.querySelector(".stage-state").textContent="COMPLETED";
+  }else{
+    stage.querySelector(".stage-state").textContent="WAITING";
+  }
+}
+
+function resetStages(){
+  for(let i=0;i<5;i++)setStage(i,"waiting");
+}
+
+function addLog(title,description){
+  const item=document.createElement("div");
+  item.className="log-item";
+
+  const icon=document.createElement("span");
+  icon.className="log-icon";
+  icon.textContent="✓";
+
+  const copy=document.createElement("div");
+  const p=document.createElement("p");
+  p.textContent=title;
+
+  const small=document.createElement("small");
+  small.textContent=description;
+
+  copy.append(p,small);
+  item.append(icon,copy);
+  $("executionLog").append(item);
+}
+
+function runWorkflow(data){
+  const started=new Date();
+  const classification=classify(data.message);
+  const priority=prioritise(data.message,data.urgency);
+
+  const draft=createDraft(
+    data.customer,
+    classification.category,
+    classification.department,
+    priority,
+    data.reference
+  );
+
+  const runId="NX-"+started.getTime().toString().slice(-9);
+
+  currentRun={
+    runId,
+    startedAt:started.toISOString(),
+    input:data,
+    classification,
+    priority,
+    draft,
+    approval:"Pending"
+  };
+
+  resetStages();
+  $("executionLog").replaceChildren();
+  $("result").classList.add("show");
+  $("workflowStatus").textContent="EXECUTING";
+
+  for(let i=0;i<5;i++)setStage(i,"complete");
+
+  $("categoryResult").textContent=classification.category;
+  $("categoryReason").textContent=classification.reason;
+  $("priorityResult").textContent=priority.level;
+  $("priorityReason").textContent=priority.reason+" "+priority.sla;
+  $("routeResult").textContent=classification.department;
+  $("routeReason").textContent="Assigned by the workflow routing rules.";
+
+  $("draftOutput").textContent=draft;
+  $("approvalStatus").textContent="AWAITING HUMAN DECISION";
+  $("approveButton").disabled=false;
+  $("rejectButton").disabled=false;
+
+  addLog("Enquiry received and validated.","Input accepted from "+data.channel+".");
+  addLog("Enquiry classified.","Category: "+classification.category+".");
+  addLog("Priority calculated.",""+priority.level+" priority. "+priority.sla);
+  addLog("Workflow route assigned.","Destination: "+classification.department+".");
+  addLog("Response draft prepared.","A templated response is ready for human review.");
+
+  $("workflowStatus").textContent="WORKFLOW COMPLETED · AWAITING APPROVAL";
+}
+
+function getInput(){
+  const customer=$("customer").value.trim();
+  const message=$("message").value.trim();
+
+  if(!customer)throw new Error("Please enter a customer or contact name.");
+  if(message.length<8)throw new Error("Please enter a little more detail in the enquiry.");
+
+  return {
+    customer,
+    channel:$("channel").value,
+    urgency:$("urgency").value,
+    reference:$("reference").value.trim(),
+    message
+  };
+}
+
+$("workflowForm").addEventListener("submit",event=>{
+  event.preventDefault();
+
+  try{
+    const data=getInput();
+    runWorkflow(data);
+  }catch(error){
+    alert(error.message);
+  }
+});
+
+$("sampleButton").addEventListener("click",()=>{
+  $("customer").value="Jordan Smith";
+  $("channel").value="Website form";
+  $("urgency").value="high";
+  $("reference").value="ENQ-1042";
+  $("message").value="My order has not arrived and the tracking information has not changed. This is urgent because I need the item for an event tomorrow. Please can someone check the delivery status?";
+});
+
+$("resetButton").addEventListener("click",()=>{
+  $("workflowForm").reset();
+  $("result").classList.remove("show");
+  $("executionLog").replaceChildren();
+  $("workflowStatus").textContent="READY FOR INPUT";
+  resetStages();
+  currentRun=null;
+});
+
+$("approveButton").addEventListener("click",()=>{
+  if(!currentRun)return;
+
+  currentRun.approval="Approved by human reviewer";
+  currentRun.approvedAt=new Date().toISOString();
+
+  $("approvalStatus").textContent="✓ APPROVED · READY FOR MANUAL FOLLOW-UP";
+  $("workflowStatus").textContent="COMPLETED · APPROVED";
+  $("approveButton").disabled=true;
+  $("rejectButton").disabled=true;
+
+  addLog("Human approval recorded.","The response was approved for manual follow-up. No message was sent.");
+});
+
+$("rejectButton").addEventListener("click",()=>{
+  if(!currentRun)return;
+
+  currentRun.approval="Rejected by human reviewer";
+  currentRun.rejectedAt=new Date().toISOString();
+
+  $("approvalStatus").textContent="✕ REJECTED · NO FOLLOW-UP ACTION";
+  $("workflowStatus").textContent="COMPLETED · REJECTED";
+  $("approveButton").disabled=true;
+  $("rejectButton").disabled=true;
+
+  addLog("Human rejection recorded.","The proposed response was rejected. No external action was taken.");
+});
+
+$("copyButton").addEventListener("click",async()=>{
+  if(!currentRun)return;
+
+  try{
+    await navigator.clipboard.writeText(currentRun.draft);
+    $("copyButton").textContent="Copied!";
+  }catch{
+    const area=document.createElement("textarea");
+    area.value=currentRun.draft;
+    document.body.append(area);
+    area.select();
+    document.execCommand("copy");
+    area.remove();
+    $("copyButton").textContent="Copied!";
+  }
+
+  setTimeout(()=>{$("copyButton").textContent="Copy response";},1800);
+});
+
+$("downloadButton").addEventListener("click",()=>{
+  if(!currentRun)return;
+
+  const blob=new Blob(
+    [JSON.stringify(currentRun,null,2)],
+    {type:"application/json"}
+  );
+
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download=currentRun.runId+"-execution-record.json";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+resetStages();
+$("approveButton").disabled=true;
+$("rejectButton").disabled=true;
+
+})();
+</script>
+</body>
+</html>
