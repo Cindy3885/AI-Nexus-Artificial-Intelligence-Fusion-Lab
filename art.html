@@ -1,0 +1,721 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#090b16">
+  <title>AI Art Duel | AI Nexus</title>
+  <meta name="description" content="Two AI image models. One creative prompt. Two original paintings. AI Nexus Art Duel Experiment 006.">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #090b16;
+      --panel: #111525;
+      --panel-light: #171d31;
+      --text: #f2f3fb;
+      --muted: #929bb4;
+      --blue: #63a8ff;
+      --purple: #a78bfa;
+      --border: rgba(164, 177, 218, 0.15);
+      --success: #68d9ad;
+      --danger: #ff858f;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 15% 0%, rgba(74, 103, 190, 0.18), transparent 38%),
+        radial-gradient(ellipse at 85% 15%, rgba(132, 89, 190, 0.13), transparent 35%),
+        var(--bg);
+      font-family: "DM Sans", sans-serif;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .page {
+      width: min(1180px, calc(100% - 36px));
+      margin: auto;
+      padding: 28px 0 50px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 25px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+    }
+
+    .brand-mark {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 12px;
+      color: white;
+      font-size: 19px;
+      background: linear-gradient(135deg, #548cff, #9a6de8);
+      box-shadow: 0 5px 25px rgba(111, 118, 255, 0.3);
+    }
+
+    .brand small {
+      display: block;
+      margin-top: 2px;
+      color: var(--muted);
+      font-family: "DM Sans", sans-serif;
+      font-size: 9px;
+      font-weight: 600;
+      letter-spacing: 2px;
+    }
+
+    .back-link {
+      color: var(--muted);
+      font-size: 13px;
+      transition: color 0.2s;
+    }
+
+    .back-link:hover {
+      color: white;
+    }
+
+    .hero {
+      max-width: 760px;
+      margin: 65px auto 38px;
+      text-align: center;
+    }
+
+    .experiment-tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 13px;
+      border: 1px solid rgba(129, 153, 255, 0.25);
+      border-radius: 30px;
+      color: #b9c6ff;
+      background: rgba(100, 116, 220, 0.09);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.8px;
+    }
+
+    .tag-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 10px var(--success);
+    }
+
+    h1 {
+      margin: 22px 0 12px;
+      font-family: "Manrope", sans-serif;
+      font-size: clamp(38px, 7vw, 68px);
+      line-height: 1.08;
+      letter-spacing: -2.5px;
+    }
+
+    h1 span {
+      color: transparent;
+      background: linear-gradient(100deg, #70b7ff, #b69aff 65%, #e0a9ef);
+      background-clip: text;
+      -webkit-background-clip: text;
+    }
+
+    .hero-copy {
+      max-width: 590px;
+      margin: auto;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.8;
+    }
+
+    .prompt-panel {
+      max-width: 850px;
+      margin: 0 auto 30px;
+      padding: 22px 25px;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: rgba(20, 26, 45, 0.78);
+      text-align: left;
+    }
+
+    .prompt-label {
+      margin-bottom: 10px;
+      color: #a9baff;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.7px;
+      text-transform: uppercase;
+    }
+
+    .prompt-text {
+      color: #d5d9e9;
+      font-size: 14px;
+      line-height: 1.8;
+    }
+
+    .action-area {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: 28px 0 42px;
+    }
+
+    .generate-button {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 11px;
+      min-width: 245px;
+      padding: 16px 25px;
+      border: 0;
+      border-radius: 12px;
+      color: white;
+      background: linear-gradient(105deg, #477fe9, #9169dc);
+      box-shadow: 0 8px 30px rgba(91, 105, 231, 0.24);
+      font-family: "Manrope", sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s;
+    }
+
+    .generate-button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 35px rgba(91, 105, 231, 0.38);
+    }
+
+    .generate-button:disabled {
+      opacity: 0.55;
+      cursor: wait;
+    }
+
+    .button-icon {
+      font-size: 18px;
+    }
+
+    .action-note {
+      color: var(--muted);
+      font-size: 11px;
+      text-align: center;
+    }
+
+    .status {
+      display: none;
+      max-width: 650px;
+      margin: 0 auto 28px;
+      padding: 13px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #cbd4ee;
+      background: rgba(22, 29, 49, 0.8);
+      font-size: 13px;
+      line-height: 1.6;
+      text-align: center;
+    }
+
+    .status.visible {
+      display: block;
+    }
+
+    .status.error {
+      border-color: rgba(255, 133, 143, 0.35);
+      color: #ffadb3;
+    }
+
+    .artists-heading {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 15px;
+      margin-bottom: 17px;
+    }
+
+    .artists-heading h2 {
+      margin: 0;
+      font-family: "Manrope", sans-serif;
+      font-size: 19px;
+    }
+
+    .artists-heading span {
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .art-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .artist-card {
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 17px;
+      background: linear-gradient(145deg, rgba(23, 29, 49, 0.98), rgba(13, 17, 31, 0.98));
+    }
+
+    .artist-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 19px 20px;
+    }
+
+    .artist-name {
+      font-family: "Manrope", sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .artist-model {
+      margin-top: 4px;
+      color: var(--muted);
+      font-size: 11px;
+    }
+
+    .artist-number {
+      display: grid;
+      place-items: center;
+      flex: 0 0 34px;
+      width: 34px;
+      height: 34px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: #c7d5ff;
+      background: rgba(109, 135, 255, 0.1);
+      font-family: "Manrope", sans-serif;
+      font-weight: 800;
+    }
+
+    .art-frame {
+      display: grid;
+      place-items: center;
+      position: relative;
+      min-height: 260px;
+      aspect-ratio: 3 / 2;
+      overflow: hidden;
+      border-top: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      background:
+        radial-gradient(circle at 50% 45%, rgba(91, 111, 190, 0.12), transparent 55%),
+        #0b0e1b;
+    }
+
+    .art-frame img {
+      display: none;
+      width: 100%;
+      height: 100%;
+      position: absolute;
+      inset: 0;
+      object-fit: contain;
+      background: #090b16;
+    }
+
+    .art-frame img.loaded {
+      display: block;
+    }
+
+    .placeholder {
+      padding: 25px;
+      color: #77819d;
+      font-size: 12px;
+      line-height: 1.7;
+      text-align: center;
+    }
+
+    .placeholder .placeholder-icon {
+      display: block;
+      margin-bottom: 12px;
+      color: #8797d6;
+      font-size: 34px;
+    }
+
+    .artist-result {
+      min-height: 58px;
+      padding: 14px 19px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.6;
+    }
+
+    .artist-result.success {
+      color: var(--success);
+    }
+
+    .artist-result.error {
+      color: var(--danger);
+    }
+
+    .method-note {
+      max-width: 760px;
+      margin: 34px auto 0;
+      color: #7f89a3;
+      font-size: 11px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    footer {
+      margin-top: 55px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border);
+      color: #737d97;
+      font-size: 10px;
+      line-height: 1.8;
+      text-align: center;
+    }
+
+    footer strong {
+      color: #aab5d2;
+    }
+
+    @media (max-width: 700px) {
+      .page {
+        width: min(100% - 24px, 560px);
+        padding-top: 18px;
+      }
+
+      .hero {
+        margin-top: 45px;
+      }
+
+      .art-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .art-frame {
+        min-height: 220px;
+      }
+
+      .artists-heading {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      .prompt-panel {
+        padding: 18px;
+      }
+
+      .brand {
+        font-size: 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <main class="page">
+
+    <header class="topbar">
+      <a class="brand" href="index.html" aria-label="AI Nexus home">
+        <span class="brand-mark">✳</span>
+        <span>
+          AI NEXUS
+          <small>ARTIFICIAL INTELLIGENCE FUSION LAB</small>
+        </span>
+      </a>
+
+      <a class="back-link" href="index.html">← Back to the Lab</a>
+    </header>
+
+    <section class="hero">
+      <div class="experiment-tag">
+        <span class="tag-dot"></span>
+        EXPERIMENT 006
+      </div>
+
+      <h1>AI Art <span>Duel</span></h1>
+
+      <p class="hero-copy">
+        One creative prompt. Two AI image models. Two original paintings.
+        Watch different generative systems interpret the same little slice
+        of imagination.
+      </p>
+    </section>
+
+    <section class="prompt-panel">
+      <div class="prompt-label">The shared creative prompt</div>
+      <div class="prompt-text" id="creativePrompt">
+        Create a beautiful, imaginative painting representing yourself as an AI artist enjoying a day on a sunny beach, with dogs playing happily nearby. Make it visually expressive, warm, detailed and full of personality. This must be an original painting, not a photograph.
+      </div>
+    </section>
+
+    <section class="action-area">
+      <button class="generate-button" id="generateButton" type="button">
+        <span class="button-icon">✦</span>
+        <span id="buttonText">Generate both paintings</span>
+      </button>
+
+      <div class="action-note">
+        Each artist receives the same prompt and generates one image.
+      </div>
+    </section>
+
+    <div class="status" id="status" role="status" aria-live="polite"></div>
+
+    <section>
+      <div class="artists-heading">
+        <h2>The two AI artists</h2>
+        <span>Same prompt · Independent image generation</span>
+      </div>
+
+      <div class="art-grid">
+
+        <article class="artist-card">
+          <div class="artist-header">
+            <div>
+              <div class="artist-name">Artist One</div>
+              <div class="artist-model">Black Forest Labs · FLUX.1 Schnell</div>
+            </div>
+            <div class="artist-number">01</div>
+          </div>
+
+          <div class="art-frame">
+            <div class="placeholder" id="placeholderOne">
+              <span class="placeholder-icon">🎨</span>
+              Your first AI painting will appear here.
+            </div>
+            <img id="imageOne" alt="Original painting generated by FLUX.1 Schnell">
+          </div>
+
+          <div class="artist-result" id="resultOne">
+            Waiting for the creative session.
+          </div>
+        </article>
+
+        <article class="artist-card">
+          <div class="artist-header">
+            <div>
+              <div class="artist-name">Artist Two</div>
+              <div class="artist-model">Black Forest Labs · FLUX.2 Klein 4B</div>
+            </div>
+            <div class="artist-number">02</div>
+          </div>
+
+          <div class="art-frame">
+            <div class="placeholder" id="placeholderTwo">
+              <span class="placeholder-icon">🖌️</span>
+              Your second AI painting will appear here.
+            </div>
+            <img id="imageTwo" alt="Original painting generated by FLUX.2 Klein 4B">
+          </div>
+
+          <div class="artist-result" id="resultTwo">
+            Waiting for the creative session.
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <p class="method-note">
+      Both image generations are requested independently through the existing
+      AI Nexus Cloudflare Workers AI binding. Images are displayed for this
+      session and are not saved to an art gallery or visitor account.
+      Availability depends on the account's Workers AI allowance.
+    </p>
+
+    <footer>
+      <strong>AI NEXUS · EXPERIMENT 006</strong><br>
+      One mission. Multiple models. Connected intelligence.<br>
+      © 2026 Cindy Swigelaar. All rights reserved.
+    </footer>
+
+  </main>
+
+  <script>
+    const generateButton = document.getElementById("generateButton");
+    const buttonText = document.getElementById("buttonText");
+    const statusBox = document.getElementById("status");
+
+    const artists = [
+      {
+        image: document.getElementById("imageOne"),
+        placeholder: document.getElementById("placeholderOne"),
+        result: document.getElementById("resultOne")
+      },
+      {
+        image: document.getElementById("imageTwo"),
+        placeholder: document.getElementById("placeholderTwo"),
+        result: document.getElementById("resultTwo")
+      }
+    ];
+
+    function setStatus(message, type = "") {
+      statusBox.textContent = message;
+      statusBox.className = "status visible" + (type ? " " + type : "");
+    }
+
+    function resetArtist(artist) {
+      artist.image.removeAttribute("src");
+      artist.image.classList.remove("loaded");
+      artist.placeholder.style.display = "block";
+      artist.result.textContent = "Generating painting...";
+      artist.result.className = "artist-result";
+    }
+
+    function showArtistError(artist, message) {
+      artist.placeholder.style.display = "block";
+      artist.placeholder.textContent = "This artist could not complete the painting.";
+      artist.result.textContent = message || "Image generation failed.";
+      artist.result.className = "artist-result error";
+    }
+
+    function showArtistImage(artist, imageData) {
+      if (!imageData) {
+        showArtistError(artist, "The server returned no image data.");
+        return false;
+      }
+
+      artist.image.onload = () => {
+        artist.placeholder.style.display = "none";
+        artist.image.classList.add("loaded");
+        artist.result.textContent = "Painting generated successfully.";
+        artist.result.className = "artist-result success";
+      };
+
+      artist.image.onerror = () => {
+        showArtistError(artist, "The returned image could not be displayed.");
+      };
+
+      artist.image.src = imageData;
+      return true;
+    }
+
+    function findImage(images, index, modelName) {
+      if (!Array.isArray(images)) return null;
+
+      return images.find(item =>
+        item &&
+        (
+          item.model === modelName ||
+          item.name === modelName ||
+          item.artist === modelName
+        )
+      ) || images[index] || null;
+    }
+
+    async function generatePaintings() {
+      generateButton.disabled = true;
+      buttonText.textContent = "Creating the paintings...";
+
+      artists.forEach(resetArtist);
+      setStatus("The two AI artists are receiving the same prompt. Image generation can take a little while.");
+
+      try {
+        const response = await fetch("/api/art-duel", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({})
+        });
+
+        let data;
+
+        try {
+          data = await response.json();
+        } catch {
+          throw new Error("The server returned an unreadable response.");
+        }
+
+        if (!response.ok) {
+          throw new Error(data.error || data.message || "The art generation request failed.");
+        }
+
+        const images = Array.isArray(data.images) ? data.images : [];
+
+        const first = findImage(
+          images,
+          0,
+          "@cf/black-forest-labs/flux-1-schnell"
+        );
+
+        const second = findImage(
+          images,
+          1,
+          "@cf/black-forest-labs/flux-2-klein-4b"
+        );
+
+        let successful = 0;
+
+        for (const [index, item] of [[0, first], [1, second]]) {
+          const artist = artists[index];
+
+          if (!item) {
+            showArtistError(artist, "No result was returned for this artist.");
+            continue;
+          }
+
+          if (item.error) {
+            showArtistError(artist, item.error);
+            continue;
+          }
+
+          const imageData = item.image || item.data || item.imageData;
+
+          if (showArtistImage(artist, imageData)) {
+            successful++;
+          }
+        }
+
+        if (successful === 2) {
+          setStatus("Both paintings have been generated. Two interpretations, one shared prompt.");
+        } else if (successful === 1) {
+          setStatus("One painting was generated. The other artist did not complete its image. Check the result messages below.", "error");
+        } else {
+          const details = images
+            .map(item => item && item.error)
+            .filter(Boolean)
+            .join(" ");
+
+          setStatus(
+            details || data.error || "Neither artist returned a usable painting. Check the Workers AI configuration and allowance.",
+            "error"
+          );
+        }
+
+      } catch (error) {
+        artists.forEach(artist => {
+          showArtistError(artist, "The request could not be completed.");
+        });
+
+        setStatus(error.message || "Something went wrong while generating the paintings.", "error");
+
+      } finally {
+        generateButton.disabled = false;
+        buttonText.textContent = "Generate both paintings";
+      }
+    }
+
+    generateButton.addEventListener("click", generatePaintings);
+  </script>
+</body>
+</html>
