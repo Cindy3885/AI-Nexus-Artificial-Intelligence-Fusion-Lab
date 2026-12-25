@@ -1,14 +1,14 @@
 
 "use strict";
 
-/* AI NEXUS: EXPERIMENTS 008–011 */
+/* AI NEXUS: FOUR NEW LABS */
 
 (() => {
-  const cardContainer = document.querySelector(".experiment-cards");
   const menu = document.getElementById("experiments-menu");
+  const status = document.getElementById("status");
 
-  if (!cardContainer || !menu) {
-    console.warn("AI Nexus: experiment navigation elements not found.");
+  if (!menu || !status) {
+    console.warn("AI Nexus: Homepage navigation or Status section not found.");
     return;
   }
 
@@ -17,65 +17,38 @@
       number: "008",
       title: "Automation Studio",
       file: "automation.html",
-      description: "Explore business workflow automation, enquiry classification, priority routing and human approval.",
-      detail: "Workflow design · Routing · Approval",
-      menuDescription: "Business workflows and automation."
+      description: "Business workflows and automation."
     },
     {
       number: "009",
       title: "AI Data Intelligence Lab",
       file: "data-intelligence.html",
-      description: "Upload data, explore statistics, identify patterns and turn raw information into useful findings.",
-      detail: "Data analysis · Patterns · Insights",
-      menuDescription: "Explore data, patterns and insights."
+      description: "Explore data, patterns and insights."
     },
     {
       number: "010",
       title: "Model Evaluation Lab",
       file: "model-evaluation.html",
-      description: "Compare AI model responses, inspect differences and record your own evaluation.",
-      detail: "Model comparison · Evaluation",
-      menuDescription: "Compare and evaluate AI models."
+      description: "Compare and evaluate AI models."
     },
     {
       number: "011",
       title: "Knowledge Retrieval Lab",
       file: "knowledge-retrieval.html",
-      description: "Build a searchable knowledge library and retrieve relevant passages from your documents.",
-      detail: "Knowledge library · Search · Retrieval",
-      menuDescription: "Search documents and retrieve knowledge."
+      description: "Search documents and retrieve knowledge."
     }
   ];
 
-  /* Add four individual homepage cards */
-  experiments.forEach((experiment) => {
-    const id = `experiment-${experiment.number}`;
+  /* Add the four new experiments to the existing dropdown */
 
-    if (document.getElementById(id)) return;
+  if (!document.getElementById("extended-labs-divider")) {
+    const divider = document.createElement("div");
+    divider.id = "extended-labs-divider";
+    divider.className = "dropdown-divider";
+    menu.appendChild(divider);
+  }
 
-    const card = document.createElement("a");
-    card.id = id;
-    card.className = "experiment-card";
-    card.href = experiment.file;
-
-    card.innerHTML = `
-      <div class="experiment-card-top">
-        <span class="experiment-card-number">EXPERIMENT ${experiment.number}</span>
-        <span class="tag live">NEW LAB</span>
-      </div>
-      <h3>${experiment.title}</h3>
-      <p>${experiment.description}</p>
-      <div class="experiment-card-bottom">
-        <small>${experiment.detail}</small>
-        <span class="experiment-card-link">Enter experiment ↗</span>
-      </div>
-    `;
-
-    cardContainer.appendChild(card);
-  });
-
-  /* Add four individual entries to the existing dropdown */
-  experiments.forEach((experiment) => {
+  experiments.forEach(experiment => {
     const id = `experiment-menu-${experiment.number}`;
 
     if (document.getElementById(id)) return;
@@ -88,29 +61,92 @@
       <span class="dropdown-number">${experiment.number}</span>
       <span class="dropdown-copy">
         <strong>${experiment.title}</strong>
-        <small>${experiment.menuDescription}</small>
+        <small>${experiment.description}</small>
       </span>
     `;
 
     menu.appendChild(link);
   });
 
-  /* Update the experiment section heading */
-  const heading = document.querySelector(
-    "#experiment-map .section-head h2"
-  );
+  /* Add one new section below the existing experiments,
+     immediately above Status. */
 
-  if (heading) {
-    heading.innerHTML =
-      `Eleven experiments.<br><em>One connected lab.</em>`;
-  }
+  let section = document.getElementById("new-labs-section");
 
-  const description = document.querySelector(
-    "#experiment-map .section-head > p"
-  );
+  if (!section) {
+    section = document.createElement("section");
+    section.id = "new-labs-section";
+    section.className = "debate-preview marketing-preview";
 
-  if (description) {
-    description.textContent =
-      "Explore eleven practical AI experiments, from multi-model reasoning and agent collaboration to workflow automation, data intelligence, model evaluation and knowledge retrieval.";
+    section.innerHTML = `
+      <div class="debate-preview-copy">
+
+        <div class="eyebrow">
+          EXPANDING THE AI NEXUS LABORATORY
+        </div>
+
+        <h2>
+          Explore our four<br>
+          <em>new AI labs.</em>
+        </h2>
+
+        <p>
+          Four new practical experiments expand the AI Nexus
+          laboratory into new areas of applied artificial intelligence.
+          Explore Automation Studio for workflow design and routing,
+          AI Data Intelligence Lab for data analysis and insights,
+          Model Evaluation Lab for comparing AI model responses,
+          and Knowledge Retrieval Lab for searching and retrieving
+          information from your own documents.
+        </p>
+
+        <div class="debate-preview-meta">
+          <span>008 · AUTOMATION</span>
+          <span>009 · DATA INTELLIGENCE</span>
+          <span>010 · MODEL EVALUATION</span>
+          <span>011 · KNOWLEDGE RETRIEVAL</span>
+        </div>
+
+        <a class="debate-launch" href="labs.html">
+          Explore the Four New Labs <b>↗</b>
+        </a>
+
+        <small class="debate-preview-note">
+          Four standalone experiments. One dedicated place to explore them.
+        </small>
+
+      </div>
+
+      <div class="debate-preview-visual"
+           aria-label="Four new AI Nexus laboratories">
+
+        <div class="marketing-orb">
+          <span>008</span>
+          <b>FLOW</b>
+          <small>AUTOMATION</small>
+        </div>
+
+        <div class="marketing-orb">
+          <span>009</span>
+          <b>DATA</b>
+          <small>INTELLIGENCE</small>
+        </div>
+
+        <div class="marketing-orb">
+          <span>010</span>
+          <b>MODEL</b>
+          <small>EVALUATION</small>
+        </div>
+
+        <div class="marketing-orb">
+          <span>011</span>
+          <b>KNOWLEDGE</b>
+          <small>RETRIEVAL</small>
+        </div>
+
+      </div>
+    `;
+
+    status.parentNode.insertBefore(section, status);
   }
 })();
