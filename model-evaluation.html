@@ -1,0 +1,709 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b13">
+<meta name="description" content="AI Nexus Model Evaluation Lab. Compare Groq, Gemini and NVIDIA AI model responses to the same task.">
+<title>Model Evaluation Lab | AI Nexus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+<style>
+:root{
+  --bg:#080b13;
+  --panel:#101727;
+  --line:rgba(155,180,220,.15);
+  --text:#edf2ff;
+  --muted:#8997b0;
+  --cyan:#79e2e8;
+  --purple:#b4a1ff;
+  --green:#79e2be;
+  --orange:#ffc77e;
+  --red:#ff829b;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  background:radial-gradient(ellipse at 15% 0%,rgba(65,125,190,.13),transparent 38%),var(--bg);
+  font-family:"DM Sans",sans-serif
+}
+button,textarea,select{font:inherit}
+button{cursor:pointer}
+.page{width:min(1160px,calc(100% - 36px));margin:auto;padding:25px 0 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{color:var(--text);text-decoration:none;font:700 15px "Space Grotesk"}
+.brand small{display:block;margin-top:3px;color:var(--muted);font:700 8px "DM Sans";letter-spacing:1.5px}
+.back{color:var(--cyan);font-size:11px;text-decoration:none}
+.hero{padding:60px 0 35px}
+.eyebrow{color:var(--cyan);font-size:9px;font-weight:700;letter-spacing:2px}
+h1{margin:16px 0;font:700 clamp(40px,7vw,68px)/1.04 "Space Grotesk";letter-spacing:-2.8px}
+h1 em{color:var(--cyan);font-style:normal}
+.intro{max-width:720px;color:var(--muted);font-size:13px;line-height:1.9}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.chip{padding:7px 10px;border:1px solid var(--line);border-radius:30px;color:#b9c8df;font-size:8px;font-weight:700;letter-spacing:.8px}
+.panel{margin-top:20px;padding:23px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#121b2d,#0a101c)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}
+.panel-head h2{margin:0;font:700 19px "Space Grotesk"}
+.panel-head span{color:var(--muted);font-size:9px;letter-spacing:1px}
+textarea{
+  width:100%;min-height:125px;padding:14px;border:1px solid var(--line);
+  border-radius:9px;background:#080f1c;color:var(--text);
+  outline:none;resize:vertical;font-size:12px;line-height:1.8
+}
+textarea:focus,select:focus{border-color:var(--cyan)}
+.counter{display:flex;justify-content:space-between;gap:10px;margin-top:7px;color:var(--muted);font-size:9px}
+.btn{padding:11px 15px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.04);color:var(--text);font-size:10px;font-weight:700}
+.btn:hover{border-color:var(--cyan)}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#07121a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:16px}
+.models{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.model{
+  padding:18px;border:1px solid var(--line);border-radius:10px;background:#0a1220;
+  transition:.2s
+}
+.model.success{border-color:rgba(121,226,190,.35)}
+.model.failed{border-color:rgba(255,130,155,.35)}
+.model-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.model-name{font:700 14px "Space Grotesk"}
+.status{padding:5px 8px;border-radius:20px;background:rgba(255,255,255,.06);color:var(--muted);font-size:8px;font-weight:700}
+.status.success{background:rgba(121,226,190,.1);color:var(--green)}
+.status.failed{background:rgba(255,130,155,.1);color:var(--red)}
+.model-id{margin-top:8px;color:var(--muted);font-size:9px;overflow-wrap:anywhere}
+.metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:17px}
+.metric{padding:11px 8px;border-radius:7px;background:rgba(255,255,255,.035)}
+.metric small{display:block;color:var(--muted);font-size:7px;letter-spacing:.6px}
+.metric strong{display:block;margin-top:6px;font:700 16px "Space Grotesk"}
+.metric-note{margin-top:5px;color:var(--muted);font-size:8px}
+.response{margin-top:18px}
+.response h3{margin:0 0 10px;color:var(--cyan);font:700 11px "Space Grotesk";letter-spacing:.6px}
+.perspective{margin-top:12px;padding:13px;border:1px solid rgba(155,180,220,.1);border-radius:8px;background:rgba(255,255,255,.02)}
+.perspective strong{display:block;font-size:9px;color:#b9c8df}
+.perspective h4{margin:7px 0;font:700 12px "Space Grotesk"}
+.perspective p{margin:0;color:#b6c3d8;font-size:10px;line-height:1.8;white-space:pre-wrap}
+.verdict{margin-top:14px;padding:15px;border:1px solid rgba(121,226,232,.2);border-radius:9px;background:rgba(121,226,232,.035)}
+.verdict h4{margin:0 0 8px;color:var(--cyan);font:700 12px "Space Grotesk"}
+.verdict p{margin:0;color:#d0daea;font-size:10px;line-height:1.8;white-space:pre-wrap}
+.error{margin-top:15px;padding:13px;border:1px solid rgba(255,130,155,.25);border-radius:8px;background:rgba(255,130,155,.05);color:#ffb4c3;font-size:10px;line-height:1.7}
+.comparison{display:none}
+.comparison.show{display:block}
+.comparison-table{width:100%;border-collapse:collapse;font-size:10px}
+.comparison-table th,.comparison-table td{padding:12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.comparison-table th{color:var(--cyan);font-size:8px;letter-spacing:.7px}
+.comparison-table td{color:#c2cee0;line-height:1.6}
+.table-wrap{overflow-x:auto}
+.ratings{display:grid;gap:10px;margin-top:15px}
+.rating-row{display:grid;grid-template-columns:1fr 130px;align-items:center;gap:10px}
+.rating-row label{color:#b9c8df;font-size:9px}
+.rating-row select{width:100%;padding:9px;border:1px solid var(--line);border-radius:7px;background:#080f1c;color:var(--text);font-size:10px}
+.rating-total{margin-top:15px;padding:12px;border-radius:8px;background:rgba(121,226,190,.06);color:var(--green);font-size:10px;font-weight:700}
+.disclosure{margin-top:20px;padding:17px;border:1px solid var(--line);border-radius:9px;color:var(--muted);font-size:9px;line-height:1.9}
+.notice{margin-top:15px;color:var(--muted);font-size:9px;line-height:1.8}
+footer{margin-top:45px;padding-top:20px;border-top:1px solid var(--line);color:#78869d;text-align:center;font-size:9px;line-height:1.9}
+@media(max-width:850px){.models{grid-template-columns:1fr}}
+@media(max-width:520px){
+  .page{width:calc(100% - 24px)}
+  .panel{padding:15px}
+  .panel-head{align-items:flex-start;flex-direction:column}
+  .rating-row{grid-template-columns:1fr 105px}
+  .metrics{gap:5px}
+  .metric strong{font-size:14px}
+}
+</style>
+</head>
+
+<body>
+<main class="page">
+
+<header class="topbar">
+  <a class="brand" href="index.html">AI NEXUS<small>ARTIFICIAL INTELLIGENCE FUSION LAB</small></a>
+  <a class="back" href="index.html">← Back to the Lab</a>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">LAB 010 · MULTI-MODEL PERFORMANCE</div>
+  <h1>Three models.<br><em>One challenge.</em></h1>
+  <p class="intro">Give three AI models exactly the same task. Compare their responses, inspect their structure, evaluate their strengths and weaknesses, and decide which output best meets your requirements.</p>
+  <div class="chips">
+    <span class="chip">GROQ</span>
+    <span class="chip">GOOGLE GEMINI</span>
+    <span class="chip">NVIDIA NEMOTRON</span>
+    <span class="chip">SAME PROMPT</span>
+    <span class="chip">HUMAN EVALUATION</span>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Define the evaluation task</h2>
+    <span>ONE INPUT · THREE MODELS</span>
+  </div>
+
+  <textarea id="promptInput" maxlength="400" placeholder="Enter a task or question for all three models. For example: A small business receives 40 customer enquiries per day. Propose a practical way to reduce manual administration without losing human oversight."></textarea>
+
+  <div class="counter">
+    <span>Keep the task clear and specific.</span>
+    <span id="charCount">0 / 400</span>
+  </div>
+
+  <div class="actions">
+    <button class="btn primary" id="runButton">▶ Run model comparison</button>
+    <button class="btn" id="sampleButton">Load sample task</button>
+    <button class="btn" id="clearButton">Clear</button>
+  </div>
+
+  <div class="notice" id="runStatus">Ready. One comparison sends the same prompt to all three configured model providers.</div>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Model response comparison</h2>
+    <span id="comparisonStatus">AWAITING TASK</span>
+  </div>
+
+  <div class="metrics">
+    <div class="metric">
+      <small>SUCCESSFUL MODELS</small>
+      <strong id="successCount">0 / 3</strong>
+      <div class="metric-note">Completed responses</div>
+    </div>
+    <div class="metric">
+      <small>TOTAL EXECUTION TIME</small>
+      <strong id="duration">—</strong>
+      <div class="metric-note">All models combined</div>
+    </div>
+    <div class="metric">
+      <small>COMPARISON RESULT</small>
+      <strong id="resultStatus">Not run</strong>
+      <div class="metric-note">Provider availability</div>
+    </div>
+  </div>
+
+  <div class="models" id="modelResults" style="margin-top:18px">
+    <article class="model">
+      <div class="model-top"><span class="model-name">Groq</span><span class="status">WAITING</span></div>
+      <div class="model-id">openai/gpt-oss-20b</div>
+      <p class="notice">Waiting for the comparison to start.</p>
+    </article>
+    <article class="model">
+      <div class="model-top"><span class="model-name">Google Gemini</span><span class="status">WAITING</span></div>
+      <div class="model-id">gemini-3.8-flash</div>
+      <p class="notice">Waiting for the comparison to start.</p>
+    </article>
+    <article class="model">
+      <div class="model-top"><span class="model-name">NVIDIA</span><span class="status">WAITING</span></div>
+      <div class="model-id">nvidia/nemotron-3.5-lightning:free</div>
+      <p class="notice">Waiting for the comparison to start.</p>
+    </article>
+  </div>
+</section>
+
+<section class="panel comparison" id="comparisonPanel">
+  <div class="panel-head">
+    <h2>Structural comparison</h2>
+    <span>RESPONSE COMPLETENESS</span>
+  </div>
+  <div class="table-wrap">
+    <table class="comparison-table">
+      <thead>
+        <tr>
+          <th>MODEL</th>
+          <th>STATUS</th>
+          <th>STRUCTURE</th>
+          <th>WORD COUNT</th>
+          <th>VERDICT</th>
+        </tr>
+      </thead>
+      <tbody id="comparisonBody"></tbody>
+    </table>
+  </div>
+  <p class="notice">Structural indicators describe the returned response format and length. They do not measure truth, reasoning quality or factual accuracy.</p>
+</section>
+
+<section class="panel comparison" id="evaluationPanel">
+  <div class="panel-head">
+    <h2>Human evaluation</h2>
+    <span>YOUR ASSESSMENT</span>
+  </div>
+  <p class="notice">Rate each successful model on the same four criteria. These are your scores, not scores generated by the AI providers.</p>
+  <div id="ratingForms"></div>
+</section>
+
+<section class="panel comparison" id="reportPanel">
+  <div class="panel-head">
+    <h2>Evaluation report</h2>
+    <span>EXPORTABLE RESULTS</span>
+  </div>
+  <p class="notice">Export the prompt, provider responses, structural indicators and your human evaluation scores as a JSON report.</p>
+  <div class="actions">
+    <button class="btn primary" id="downloadButton">Download comparison report</button>
+    <button class="btn" id="copyPromptButton">Copy evaluation prompt</button>
+  </div>
+</section>
+
+<section class="disclosure">
+  <strong>How this laboratory works</strong><br>
+  This page reuses the existing AI Nexus Council backend endpoint. The same question is sent to Groq, Google Gemini and NVIDIA concurrently. Each provider returns three perspectives and a verdict. The page measures total request duration and evaluates response structure. Human ratings are entered separately by the visitor.
+
+  <br><br><strong>Important limitations</strong><br>
+  Individual provider response times are not returned by the existing backend. Automatic structural indicators are not an independent factual or reasoning benchmark. The three models may have different availability or usage limits. A failed provider is displayed as failed rather than replaced with a different model.
+</section>
+
+<footer>
+  <strong>AI NEXUS · LAB 010</strong><br>
+  One mission. Multiple models. Connected intelligence.<br>
+  © 2026 Cindy Swigelaar. All rights reserved.
+</footer>
+
+</main>
+
+<script>
+(() => {
+"use strict";
+
+const $=id=>document.getElementById(id);
+
+let lastReport=null;
+let ratingState={};
+
+const modelNames={
+  "GROQ":"Groq",
+  "GOOGLE GEMINI":"Google Gemini",
+  "NVIDIA":"NVIDIA"
+};
+
+const modelIds={
+  "GROQ":"openai/gpt-oss-20b",
+  "GOOGLE GEMINI":"gemini-3.8-flash",
+  "NVIDIA":"nvidia/nemotron-3.5-lightning:free"
+};
+
+const criteria=[
+  "Clarity",
+  "Relevance",
+  "Practical usefulness",
+  "Originality"
+];
+
+function wordCount(text){
+  return String(text||"").trim().split(/\s+/).filter(Boolean).length;
+}
+
+function createElement(tag,className,text){
+  const element=document.createElement(tag);
+  if(className)element.className=className;
+  if(text!==undefined)element.textContent=text;
+  return element;
+}
+
+function setStatus(message){
+  $("runStatus").textContent=message;
+}
+
+function resetResults(){
+  $("modelResults").replaceChildren();
+  $("comparisonBody").replaceChildren();
+  $("ratingForms").replaceChildren();
+
+  $("successCount").textContent="0 / 3";
+  $("duration").textContent="—";
+  $("resultStatus").textContent="Not run";
+  $("comparisonStatus").textContent="AWAITING TASK";
+
+  $("comparisonPanel").classList.remove("show");
+  $("evaluationPanel").classList.remove("show");
+  $("reportPanel").classList.remove("show");
+
+  ratingState={};
+  lastReport=null;
+}
+
+function renderWaiting(){
+  const models=[
+    ["Groq","openai/gpt-oss-20b"],
+    ["Google Gemini","gemini-3.8-flash"],
+    ["NVIDIA","nvidia/nemotron-3.5-lightning:free"]
+  ];
+
+  $("modelResults").replaceChildren();
+
+  models.forEach(([name,id])=>{
+    const card=createElement("article","model");
+    const top=createElement("div","model-top");
+    top.append(
+      createElement("span","model-name",name),
+      createElement("span","status","PROCESSING")
+    );
+    card.append(top,createElement("div","model-id",id),createElement("p","notice","Waiting for provider response."));
+    $("modelResults").append(card);
+  });
+}
+
+function getModelMetrics(model){
+  const perspectives=Array.isArray(model.perspectives)?model.perspectives:[];
+  const validPerspectives=perspectives.filter(p=>
+    p&&typeof p.role==="string"&&typeof p.title==="string"&&typeof p.response==="string"
+  );
+
+  const verdict=model.verdict&&
+    typeof model.verdict.title==="string"&&
+    typeof model.verdict.copy==="string";
+
+  const combined=validPerspectives.map(p=>p.title+" "+p.response).join(" ")+
+    (verdict?" "+model.verdict.title+" "+model.verdict.copy:"");
+
+  const count=wordCount(combined);
+
+  return {
+    perspectives:validPerspectives,
+    verdict:!!verdict,
+    wordCount:count,
+    structure:validPerspectives.length+"/3 perspectives · "+(verdict?"Verdict present":"No verdict"),
+    complete:validPerspectives.length===3&&!!verdict
+  };
+}
+
+function addPerspective(parent,perspective){
+  const box=createElement("div","perspective");
+  box.append(
+    createElement("strong","",perspective.role),
+    createElement("h4","",perspective.title),
+    createElement("p","",perspective.response)
+  );
+  parent.append(box);
+}
+
+function renderModelCard(model){
+  const name=modelNames[model.provider]||model.provider||"Unknown provider";
+  const id=model.model||modelIds[model.provider]||"Model identifier not returned";
+  const success=model.status==="success";
+  const card=createElement("article","model "+(success?"success":"failed"));
+
+  const top=createElement("div","model-top");
+  top.append(
+    createElement("span","model-name",name),
+    createElement("span","status "+(success?"success":"failed"),success?"SUCCESS":"FAILED")
+  );
+
+  card.append(top,createElement("div","model-id",id));
+
+  if(!success){
+    card.append(createElement("div","error",model.error||"The provider did not return a successful response."));
+    return card;
+  }
+
+  const metrics=getModelMetrics(model);
+  const metricGrid=createElement("div","metrics");
+
+  [
+    ["PERSPECTIVES",metrics.perspectives.length+"/3"],
+    ["WORD COUNT",String(metrics.wordCount)],
+    ["STRUCTURE",metrics.complete?"Complete":"Partial"]
+  ].forEach(([label,value])=>{
+    const item=createElement("div","metric");
+    item.append(createElement("small","",label),createElement("strong","",value));
+    metricGrid.append(item);
+  });
+
+  card.append(metricGrid);
+
+  const response=createElement("div","response");
+  response.append(createElement("h3","","MODEL RESPONSE"));
+
+  metrics.perspectives.forEach(p=>addPerspective(response,p));
+
+  if(metrics.verdict){
+    const verdict=createElement("div","verdict");
+    verdict.append(
+      createElement("h4","",model.verdict.title),
+      createElement("p","",model.verdict.copy)
+    );
+    response.append(verdict);
+  }
+
+  card.append(response);
+  return card;
+}
+
+function renderComparisonTable(models){
+  $("comparisonBody").replaceChildren();
+
+  models.forEach(model=>{
+    const row=document.createElement("tr");
+    const success=model.status==="success";
+    const metrics=success?getModelMetrics(model):null;
+
+    const values=[
+      modelNames[model.provider]||model.provider||"Unknown",
+      success?"Successful":"Failed",
+      metrics?metrics.structure:"Not available",
+      metrics?String(metrics.wordCount):"—",
+      metrics?(metrics.verdict?"Present":"Missing"):"—"
+    ];
+
+    values.forEach(value=>row.append(createElement("td","",value)));
+    $("comparisonBody").append(row);
+  });
+
+  $("comparisonPanel").classList.add("show");
+}
+
+function renderRatings(models){
+  const container=$("ratingForms");
+  container.replaceChildren();
+
+  const successful=models.filter(m=>m.status==="success");
+
+  if(!successful.length){
+    container.append(createElement("p","notice","No successful responses are available to rate."));
+    return;
+  }
+
+  successful.forEach(model=>{
+    const provider=model.provider;
+    const name=modelNames[provider]||provider;
+    const section=createElement("div","model success");
+    section.style.marginTop="13px";
+
+    section.append(
+      createElement("div","model-name",name),
+      createElement("div","model-id",model.model||"")
+    );
+
+    criteria.forEach((criterion,index)=>{
+      const row=createElement("div","rating-row");
+      row.style.marginTop="13px";
+
+      const label=createElement("label","",criterion);
+      const select=document.createElement("select");
+
+      [
+        ["","Select score"],
+        ["1","1 · Poor"],
+        ["2","2 · Below average"],
+        ["3","3 · Good"],
+        ["4","4 · Very good"],
+        ["5","5 · Excellent"]
+      ].forEach(([value,text])=>{
+        const option=document.createElement("option");
+        option.value=value;
+        option.textContent=text;
+        select.append(option);
+      });
+
+      select.value=ratingState[provider]?.[criterion]||"";
+
+      select.addEventListener("change",()=>{
+        if(!ratingState[provider])ratingState[provider]={};
+        ratingState[provider][criterion]=select.value;
+        updateRatingTotal(section,provider);
+      });
+
+      row.append(label,select);
+      section.append(row);
+    });
+
+    section.append(createElement("div","rating-total","Human evaluation: not yet scored"));
+    updateRatingTotal(section,provider);
+
+    container.append(section);
+  });
+
+  $("evaluationPanel").classList.add("show");
+}
+
+function updateRatingTotal(section,provider){
+  const scores=ratingState[provider]||{};
+  const values=criteria.map(c=>Number(scores[c])).filter(n=>n>=1&&n<=5);
+  const total=values.length?values.reduce((a,b)=>a+b,0)/values.length:null;
+  const target=section.querySelector(".rating-total");
+
+  target.textContent=total===null
+    ?"Human evaluation: "+values.length+"/4 criteria scored"
+    :"Human evaluation: "+total.toFixed(2)+"/5 · "+values.length+"/4 criteria scored";
+}
+
+function makeReport(question,models,duration){
+  return {
+    reportTitle:"AI Nexus Model Evaluation",
+    generatedAt:new Date().toISOString(),
+    evaluationMethod:"Same prompt submitted to three configured providers through the existing AI Nexus Council endpoint.",
+    prompt:question,
+    successfulModels:models.filter(m=>m.status==="success").length,
+    totalModels:models.length,
+    totalDurationMs:duration,
+    timingDisclosure:"Total request duration only. Individual provider timings are not returned by the backend.",
+    structuralMetricsDisclosure:"Word count and response structure are descriptive indicators, not measures of factual accuracy or reasoning quality.",
+    humanEvaluation:ratingState,
+    models:models.map(model=>{
+      if(model.status!=="success"){
+        return {
+          provider:model.provider,
+          model:model.model,
+          status:"error",
+          error:model.error||"Provider failed"
+        };
+      }
+
+      const metrics=getModelMetrics(model);
+
+      return {
+        provider:model.provider,
+        model:model.model,
+        status:"success",
+        structuralMetrics:{
+          perspectiveCount:metrics.perspectives.length,
+          verdictPresent:metrics.verdict,
+          wordCount:metrics.wordCount,
+          completeStructure:metrics.complete
+        },
+        perspectives:metrics.perspectives,
+        verdict:model.verdict,
+        humanRatings:ratingState[model.provider]||{}
+      };
+    })
+  };
+}
+
+async function runComparison(){
+  const question=$("promptInput").value.trim();
+
+  if(!question){
+    setStatus("Please enter an evaluation task first.");
+    $("promptInput").focus();
+    return;
+  }
+
+  if(question.length>400){
+    setStatus("Please keep the prompt within 400 characters.");
+    return;
+  }
+
+  $("runButton").disabled=true;
+  $("runButton").textContent="Running comparison…";
+  $("comparisonStatus").textContent="MODELS PROCESSING";
+  setStatus("Submitting the same prompt to Groq, Google Gemini and NVIDIA. Please wait…");
+
+  resetResults();
+  renderWaiting();
+
+  const started=performance.now();
+
+  try{
+    const response=await fetch("/api/council",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({question})
+    });
+
+    const data=await response.json();
+    const duration=Math.round(performance.now()-started);
+
+    if(!response.ok){
+      throw new Error(data.error||"The comparison request failed with HTTP "+response.status+".");
+    }
+
+    if(!Array.isArray(data.models)){
+      throw new Error("The backend response did not contain the expected model results.");
+    }
+
+    const models=data.models;
+
+    $("modelResults").replaceChildren();
+    models.forEach(model=>$("modelResults").append(renderModelCard(model)));
+
+    const successful=Number(data.successful??models.filter(m=>m.status==="success").length);
+
+    $("successCount").textContent=successful+" / "+models.length;
+    $("duration").textContent=(duration/1000).toFixed(2)+"s";
+    $("resultStatus").textContent=successful===models.length
+      ?"All available"
+      :successful>0?"Partial":"Unavailable";
+
+    $("comparisonStatus").textContent=successful===models.length
+      ?"ALL MODELS RESPONDED"
+      :successful>0?"PARTIAL RESULTS":"NO SUCCESSFUL RESPONSES";
+
+    renderComparisonTable(models);
+    renderRatings(models);
+
+    lastReport=makeReport(question,models,duration);
+    $("reportPanel").classList.add("show");
+
+    setStatus(successful===models.length
+      ?"All three models returned responses. Review and rate their outputs below."
+      :successful>0
+        ?"Some providers did not respond. Successful responses are shown, and failed providers remain visible."
+        :"No model returned a successful response. Check provider availability and try again later.");
+
+  }catch(error){
+    const duration=Math.round(performance.now()-started);
+    $("duration").textContent=(duration/1000).toFixed(2)+"s";
+    $("resultStatus").textContent="Request failed";
+    $("comparisonStatus").textContent="ERROR";
+    $("modelResults").replaceChildren();
+
+    const card=createElement("div","error",error.message);
+    card.style.gridColumn="1/-1";
+    $("modelResults").append(card);
+
+    setStatus("Comparison could not be completed: "+error.message);
+  }finally{
+    $("runButton").disabled=false;
+    $("runButton").textContent="▶ Run model comparison";
+  }
+}
+
+$("promptInput").addEventListener("input",()=>{
+  $("charCount").textContent=$("promptInput").value.length+" / 400";
+});
+
+$("sampleButton").addEventListener("click",()=>{
+  $("promptInput").value="A small business receives 40 customer enquiries every day. Design a practical workflow to reduce repetitive administration, prioritise urgent enquiries and keep a human responsible for approving customer responses. Give clear implementation steps and identify potential risks.";
+  $("charCount").textContent=$("promptInput").value.length+" / 400";
+  $("promptInput").focus();
+});
+
+$("clearButton").addEventListener("click",()=>{
+  $("promptInput").value="";
+  $("charCount").textContent="0 / 400";
+  resetResults();
+  renderWaiting();
+  setStatus("Ready. Enter a task to begin a new comparison.");
+});
+
+$("runButton").addEventListener("click",runComparison);
+
+$("downloadButton").addEventListener("click",()=>{
+  if(!lastReport)return;
+
+  lastReport.humanEvaluation=ratingState;
+
+  const blob=new Blob([JSON.stringify(lastReport,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="AI-Nexus-Model-Evaluation-Report.json";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+$("copyPromptButton").addEventListener("click",async()=>{
+  try{
+    await navigator.clipboard.writeText($("promptInput").value);
+    $("copyPromptButton").textContent="Copied!";
+    setTimeout(()=>{$("copyPromptButton").textContent="Copy evaluation prompt";},1500);
+  }catch{
+    setStatus("Clipboard access was unavailable. Select and copy the prompt manually.");
+  }
+});
+
+renderWaiting();
+
+})();
+</script>
+</body>
+</html>
