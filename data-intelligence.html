@@ -1,0 +1,676 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b13">
+<meta name="description" content="AI Nexus Data Intelligence Lab. Explore, analyse and extract insights from real datasets.">
+<title>Data Intelligence Lab | AI Nexus</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#080b13;--panel:#101727;--line:rgba(155,180,220,.15);
+  --text:#edf2ff;--muted:#8997b0;--cyan:#79e2e8;
+  --purple:#b4a1ff;--green:#79e2be;--orange:#ffc77e;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;min-height:100vh;color:var(--text);
+  background:radial-gradient(ellipse at 15% 0%,rgba(65,125,190,.12),transparent 38%),var(--bg);
+  font-family:"DM Sans",sans-serif
+}
+button,input{font:inherit}
+button{cursor:pointer}
+.page{width:min(1150px,calc(100% - 36px));margin:auto;padding:25px 0 60px}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:15px;padding-bottom:20px;border-bottom:1px solid var(--line)}
+.brand{color:var(--text);text-decoration:none;font:700 15px "Space Grotesk"}
+.brand small{display:block;margin-top:3px;color:var(--muted);font:700 8px "DM Sans";letter-spacing:1.5px}
+.back{color:var(--cyan);font-size:11px;text-decoration:none}
+.hero{padding:60px 0 35px}
+.eyebrow{color:var(--cyan);font-size:9px;font-weight:700;letter-spacing:2px}
+h1{margin:16px 0;font:700 clamp(40px,7vw,68px)/1.04 "Space Grotesk";letter-spacing:-2.8px}
+h1 em{color:var(--cyan);font-style:normal}
+.intro{max-width:700px;color:var(--muted);font-size:13px;line-height:1.9}
+.panel{margin-top:20px;padding:23px;border:1px solid var(--line);border-radius:14px;background:linear-gradient(145deg,#121b2d,#0a101c)}
+.panel-head{display:flex;justify-content:space-between;align-items:center;gap:15px;margin-bottom:18px}
+.panel-head h2{margin:0;font:700 19px "Space Grotesk"}
+.panel-head span{color:var(--muted);font-size:9px;letter-spacing:1px}
+.upload{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:180px;padding:25px;border:1px dashed rgba(121,226,232,.45);
+  border-radius:12px;background:rgba(121,226,232,.035);text-align:center
+}
+.upload .symbol{color:var(--cyan);font-size:35px}
+.upload strong{margin-top:10px;font:700 16px "Space Grotesk"}
+.upload p{max-width:440px;color:var(--muted);font-size:10px;line-height:1.8}
+.btn{padding:11px 15px;border:1px solid var(--line);border-radius:8px;background:rgba(255,255,255,.04);color:var(--text);font-size:10px;font-weight:700}
+.btn:hover{border-color:var(--cyan)}
+.btn.primary{background:var(--cyan);border-color:var(--cyan);color:#07121a}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;flex-wrap:wrap;gap:9px;margin-top:15px}
+input[type=file]{display:none}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.metric{padding:18px;border:1px solid var(--line);border-radius:10px;background:#0a1220}
+.metric small{color:var(--muted);font-size:8px;letter-spacing:1px}
+.metric strong{display:block;margin-top:10px;font:700 25px "Space Grotesk"}
+.metric p{margin:5px 0 0;color:#8290a9;font-size:9px}
+.workspace{display:none}
+.workspace.show{display:block}
+.columns{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.chartbox{min-width:0;padding:17px;border:1px solid var(--line);border-radius:10px;background:#0a1220}
+.chartbox h3{margin:0 0 12px;font:700 13px "Space Grotesk"}
+.chartbox p{color:var(--muted);font-size:9px;line-height:1.7}
+canvas{display:block;width:100%;height:220px}
+.table-wrap{overflow:auto;max-height:390px;border:1px solid var(--line);border-radius:9px}
+table{width:100%;border-collapse:collapse;white-space:nowrap;font-size:10px}
+th,td{padding:11px 13px;border-bottom:1px solid rgba(155,180,220,.09);text-align:left}
+th{position:sticky;top:0;background:#172238;color:var(--cyan);font-size:9px;letter-spacing:.5px}
+td{color:#c1cde0}
+.question{display:flex;gap:9px}
+.question input{flex:1;min-width:0;padding:12px;border:1px solid var(--line);border-radius:8px;background:#080f1c;color:var(--text);font-size:11px;outline:none}
+.question input:focus{border-color:var(--cyan)}
+.answer{display:none;margin-top:15px;padding:18px;border:1px solid rgba(121,226,232,.25);border-radius:10px;background:rgba(121,226,232,.035)}
+.answer.show{display:block}
+.answer h3{margin:0 0 10px;font:700 15px "Space Grotesk"}
+.answer p{margin:0;color:#c5d1e4;font-size:11px;line-height:1.9;white-space:pre-wrap}
+.answer small{display:block;margin-top:12px;color:var(--muted);font-size:9px}
+.insight-list{display:grid;gap:9px}
+.insight{padding:13px;border:1px solid var(--line);border-radius:8px;background:#0a1220}
+.insight strong{display:block;font-size:10px;color:var(--cyan)}
+.insight p{margin:6px 0 0;color:#b6c3d8;font-size:10px;line-height:1.7}
+.status{margin-top:12px;color:var(--muted);font-size:9px}
+footer{margin-top:45px;padding-top:20px;border-top:1px solid var(--line);color:#78869d;text-align:center;font-size:9px;line-height:1.9}
+@media(max-width:750px){.metrics{grid-template-columns:1fr 1fr}.columns{grid-template-columns:1fr}}
+@media(max-width:480px){.page{width:calc(100% - 24px)}.panel{padding:15px}.metrics{gap:8px}.metric{padding:13px}.metric strong{font-size:21px}.question{flex-direction:column}.panel-head{align-items:flex-start;flex-direction:column}}
+</style>
+</head>
+<body>
+<main class="page">
+<header class="topbar">
+  <a class="brand" href="index.html">AI NEXUS<small>ARTIFICIAL INTELLIGENCE FUSION LAB</small></a>
+  <a class="back" href="index.html">← Back to the Lab</a>
+</header>
+
+<section class="hero">
+  <div class="eyebrow">LAB 009 · DATA ANALYTICS & INTELLIGENCE</div>
+  <h1>Turn data into<br><em>decisions.</em></h1>
+  <p class="intro">Bring a dataset. Explore its structure, calculate meaningful statistics, discover patterns and ask questions. This laboratory turns raw spreadsheet data into an interactive intelligence workspace.</p>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <h2>Import your dataset</h2>
+    <span>CSV DATA PROCESSING</span>
+  </div>
+  <div class="upload" id="dropZone">
+    <div class="symbol">⇧</div>
+    <strong>Drop your CSV file here</strong>
+    <p>Or select a file from your device. For this demonstration, files are processed locally in your browser and are not uploaded to a server.</p>
+    <label class="btn primary" for="fileInput">Choose CSV file</label>
+    <input type="file" id="fileInput" accept=".csv,text/csv">
+    <div class="actions">
+      <button class="btn" id="sampleButton">Load demonstration dataset</button>
+    </div>
+  </div>
+  <div class="status" id="fileStatus">Waiting for a dataset.</div>
+</section>
+
+<div class="workspace" id="workspace">
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Dataset overview</h2>
+      <span id="datasetName">DATASET</span>
+    </div>
+    <div class="metrics">
+      <div class="metric"><small>RECORDS</small><strong id="rowCount">0</strong><p>Data rows</p></div>
+      <div class="metric"><small>COLUMNS</small><strong id="columnCount">0</strong><p>Fields detected</p></div>
+      <div class="metric"><small>NUMERIC FIELDS</small><strong id="numericCount">0</strong><p>Quantitative columns</p></div>
+      <div class="metric"><small>MISSING VALUES</small><strong id="missingCount">0</strong><p>Empty cells detected</p></div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Visual data exploration</h2>
+      <span>LIVE DATA VISUALISATION</span>
+    </div>
+    <div class="columns">
+      <div class="chartbox">
+        <h3>Numeric field distribution</h3>
+        <select id="chartColumn" aria-label="Choose numeric field"></select>
+        <canvas id="distributionChart" width="700" height="300"></canvas>
+        <p id="chartDescription">Select a numeric field to explore its values.</p>
+      </div>
+      <div class="chartbox">
+        <h3>Category frequency</h3>
+        <select id="categoryColumn" aria-label="Choose category field"></select>
+        <canvas id="categoryChart" width="700" height="300"></canvas>
+        <p id="categoryDescription">Select a category field to view its distribution.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Ask your dataset</h2>
+      <span>DATA QUESTION ENGINE</span>
+    </div>
+    <div class="question">
+      <input id="questionInput" maxlength="250" placeholder="e.g. What is the average revenue? Which category appears most often?">
+      <button class="btn primary" id="askButton">Analyse question</button>
+    </div>
+    <div class="actions">
+      <button class="btn exampleQuestion" data-question="What is the average of the first numeric column?">Average value</button>
+      <button class="btn exampleQuestion" data-question="What are the highest and lowest values?">Highest and lowest</button>
+      <button class="btn exampleQuestion" data-question="Which category appears most often?">Most common category</button>
+      <button class="btn exampleQuestion" data-question="How many missing values are there?">Missing values</button>
+    </div>
+    <div class="answer" id="answer">
+      <h3>Analysis result</h3>
+      <p id="answerText"></p>
+      <small id="answerSource"></small>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Automatic insights</h2>
+      <span>STATISTICAL FINDINGS</span>
+    </div>
+    <div class="insight-list" id="insights"></div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Dataset preview</h2>
+      <span id="previewLabel">FIRST RECORDS</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead id="tableHead"></thead>
+        <tbody id="tableBody"></tbody>
+      </table>
+    </div>
+    <div class="actions">
+      <button class="btn" id="downloadButton">Download analysis report</button>
+      <button class="btn" id="clearButton">Clear dataset</button>
+    </div>
+  </section>
+</div>
+
+<footer>
+  <strong>AI NEXUS · LAB 009</strong><br>
+  One mission. Multiple models. Connected intelligence.<br>
+  © 2026 Cindy Swigelaar. All rights reserved.
+</footer>
+</main>
+
+<script>
+(() => {
+"use strict";
+
+let headers=[];
+let rows=[];
+let numericColumns=[];
+let categoryColumns=[];
+let currentFilename="dataset.csv";
+
+const $=id=>document.getElementById(id);
+const format=n=>Number(n).toLocaleString(undefined,{maximumFractionDigits:2});
+const escapeHTML=value=>String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+function parseCSV(text){
+  const result=[];
+  let row=[],value="",quoted=false;
+
+  for(let i=0;i<text.length;i++){
+    const char=text[i];
+
+    if(quoted){
+      if(char==='"'&&text[i+1]==='"'){value+='"';i++;}
+      else if(char==='"')quoted=false;
+      else value+=char;
+    }else{
+      if(char==='"'&&value==="")quoted=true;
+      else if(char===","){row.push(value);value="";}
+      else if(char==="\n"){
+        row.push(value);result.push(row);row=[];value="";
+      }else if(char!=="\r")value+=char;
+    }
+  }
+
+  if(value!==""||row.length){row.push(value);result.push(row);}
+
+  const clean=result.filter(r=>r.some(v=>String(v).trim()!==""));
+  if(clean.length<2)throw new Error("The CSV needs a header row and at least one data row.");
+
+  const names=clean[0].map((v,i)=>String(v).trim()||"Column "+(i+1));
+  const data=clean.slice(1).map(r=>names.map((_,i)=>(r[i]??"").trim()));
+
+  return {headers:names,rows:data};
+}
+
+function numericValues(column){
+  return rows.map(r=>{
+    const value=String(r[column]??"").replace(/,/g,"").replace(/[$£€R]/g,"").trim();
+    if(value==="")return null;
+    const n=Number(value);
+    return Number.isFinite(n)?n:null;
+  });
+}
+
+function isNumericColumn(index){
+  const values=numericValues(index).filter(v=>v!==null);
+  return values.length>0&&values.length/rows.length>=.7;
+}
+
+function loadDataset(data,name){
+  headers=data.headers;
+  rows=data.rows;
+  currentFilename=name;
+
+  numericColumns=headers.map((_,i)=>i).filter(isNumericColumn);
+  categoryColumns=headers.map((_,i)=>i).filter(i=>!numericColumns.includes(i));
+
+  $("workspace").classList.add("show");
+  $("datasetName").textContent=name.toUpperCase().slice(0,32);
+  $("rowCount").textContent=format(rows.length);
+  $("columnCount").textContent=format(headers.length);
+  $("numericCount").textContent=format(numericColumns.length);
+
+  let missing=0;
+  rows.forEach(r=>headers.forEach((_,i)=>{if(!String(r[i]??"").trim())missing++;}));
+  $("missingCount").textContent=format(missing);
+
+  fillSelect("chartColumn",numericColumns,"No numeric columns found");
+  fillSelect("categoryColumn",categoryColumns,"No category columns found");
+
+  renderTable();
+  renderInsights();
+  renderCharts();
+  $("answer").classList.remove("show");
+
+  $("fileStatus").textContent="Successfully loaded "+name+" · "+rows.length+" rows · "+headers.length+" columns.";
+}
+
+function fillSelect(id,columns,empty){
+  const select=$(id);
+  select.replaceChildren();
+
+  if(!columns.length){
+    const option=document.createElement("option");
+    option.textContent=empty;
+    option.value="";
+    select.append(option);
+    select.disabled=true;
+    return;
+  }
+
+  select.disabled=false;
+  columns.forEach((index,i)=>{
+    const option=document.createElement("option");
+    option.value=String(index);
+    option.textContent=headers[index];
+    select.append(option);
+  });
+}
+
+function renderTable(){
+  $("tableHead").innerHTML="<tr>"+headers.map(h=>"<th>"+escapeHTML(h)+"</th>").join("")+"</tr>";
+  $("tableBody").innerHTML=rows.slice(0,100).map(r=>"<tr>"+headers.map((_,i)=>"<td>"+escapeHTML(r[i])+"</td>").join("")+"</tr>").join("");
+  $("previewLabel").textContent="SHOWING "+Math.min(rows.length,100)+" OF "+rows.length+" RECORDS";
+}
+
+function stats(values){
+  const sorted=[...values].sort((a,b)=>a-b);
+  const sum=values.reduce((a,b)=>a+b,0);
+  const mean=sum/values.length;
+  const median=sorted.length%2
+    ?sorted[Math.floor(sorted.length/2)]
+    :(sorted[sorted.length/2-1]+sorted[sorted.length/2])/2;
+  const variance=values.reduce((s,v)=>s+Math.pow(v-mean,2),0)/values.length;
+
+  return {
+    count:values.length,
+    sum,
+    mean,
+    median,
+    min:sorted[0],
+    max:sorted[sorted.length-1],
+    standardDeviation:Math.sqrt(variance)
+  };
+}
+
+function renderInsights(){
+  const container=$("insights");
+  container.replaceChildren();
+
+  const add=(title,description)=>{
+    const div=document.createElement("div");
+    div.className="insight";
+    const strong=document.createElement("strong");
+    strong.textContent=title;
+    const p=document.createElement("p");
+    p.textContent=description;
+    div.append(strong,p);
+    container.append(div);
+  };
+
+  add("Dataset structure",rows.length+" records across "+headers.length+" fields were successfully loaded.");
+
+  const missing=[];
+  headers.forEach((h,i)=>{
+    const count=rows.filter(r=>!String(r[i]??"").trim()).length;
+    if(count)missing.push(h+": "+count);
+  });
+
+  add("Data completeness",missing.length
+    ?missing.join(" · ")
+    :"No missing values were detected.");
+
+  numericColumns.forEach(i=>{
+    const values=numericValues(i).filter(v=>v!==null);
+    if(!values.length)return;
+    const s=stats(values);
+    add(headers[i]+" · Numeric summary",
+      "Average: "+format(s.mean)+" | Median: "+format(s.median)+" | Range: "+format(s.min)+" to "+format(s.max)+" | Standard deviation: "+format(s.standardDeviation));
+  });
+
+  categoryColumns.slice(0,3).forEach(i=>{
+    const counts=countValues(i);
+    const top=counts[0];
+    if(top)add(headers[i]+" · Most frequent value",
+      '"'+top[0]+'" appears '+top[1]+" times ("+format(top[1]/rows.length*100)+"% of records).");
+  });
+}
+
+function countValues(index){
+  const counts=new Map();
+  rows.forEach(r=>{
+    const value=String(r[index]??"").trim()||"(blank)";
+    counts.set(value,(counts.get(value)||0)+1);
+  });
+  return [...counts.entries()].sort((a,b)=>b[1]-a[1]).slice(0,8);
+}
+
+function drawBars(canvasId,items,descriptionId){
+  const canvas=$(canvasId);
+  const ctx=canvas.getContext("2d");
+  const width=canvas.width,height=canvas.height;
+  ctx.clearRect(0,0,width,height);
+
+  if(!items.length){
+    ctx.fillStyle="#8997b0";
+    ctx.font="16px DM Sans";
+    ctx.fillText("No data available",20,40);
+    $(descriptionId).textContent="No suitable data values are available.";
+    return;
+  }
+
+  const max=Math.max(...items.map(x=>x.value),1);
+  const left=170,right=30,top=15,barHeight=23,gap=11;
+  const available=width-left-right;
+  const visible=items.slice(0,7);
+
+  visible.forEach((item,i)=>{
+    const y=top+i*(barHeight+gap);
+    ctx.fillStyle="#aebbd0";
+    ctx.font="13px DM Sans";
+    ctx.textAlign="right";
+    let label=item.label;
+    if(label.length>22)label=label.slice(0,20)+"…";
+    ctx.fillText(label,left-12,y+16);
+
+    ctx.fillStyle="#17253a";
+    ctx.fillRect(left,y,available,barHeight);
+    ctx.fillStyle=i===0?"#79e2be":"#79e2e8";
+    ctx.fillRect(left,y,Math.max(2,item.value/max*available),barHeight);
+
+    ctx.fillStyle="#edf2ff";
+    ctx.textAlign="left";
+    ctx.font="12px DM Sans";
+    ctx.fillText(format(item.value),Math.min(left+available-45,left+item.value/max*available+7),y+16);
+  });
+
+  $(descriptionId).textContent="Visualising "+visible.length+" values. Calculations are based on the imported dataset.";
+}
+
+function renderCharts(){
+  if(numericColumns.length){
+    const i=Number($("chartColumn").value);
+    const values=numericValues(i).filter(v=>v!==null);
+    const s=stats(values);
+    const bins=8;
+    const counts=Array(bins).fill(0);
+    const range=s.max-s.min;
+
+    values.forEach(v=>{
+      const index=range===0?0:Math.min(bins-1,Math.floor((v-s.min)/range*bins));
+      counts[index]++;
+    });
+
+    drawBars("distributionChart",counts.map((value,index)=>({
+      label:range===0?"Same value":format(s.min+range*index/bins)+"–"+format(s.min+range*(index+1)/bins),
+      value
+    })),"chartDescription");
+  }else{
+    drawBars("distributionChart",[],"chartDescription");
+  }
+
+  if(categoryColumns.length){
+    const i=Number($("categoryColumn").value);
+    drawBars("categoryChart",countValues(i).map(([label,value])=>({label,value})),"categoryDescription");
+  }else{
+    drawBars("categoryChart",[],"categoryDescription");
+  }
+}
+
+function answerQuestion(question){
+  const q=question.toLowerCase();
+  let result="";
+
+  if(!rows.length)throw new Error("Load a dataset first.");
+
+  if(q.includes("missing")||q.includes("empty")){
+    const details=headers.map((h,i)=>({
+      name:h,
+      count:rows.filter(r=>!String(r[i]??"").trim()).length
+    })).filter(x=>x.count);
+
+    const total=details.reduce((s,x)=>s+x.count,0);
+    result="Total missing cells: "+total+".\n"+
+      (details.length?details.map(x=>x.name+": "+x.count).join("\n"):"No missing values detected.");
+  }
+  else if(q.includes("most common")||q.includes("most frequent")||q.includes("category")||q.includes("appears most")){
+    const candidates=categoryColumns.length?categoryColumns:headers.map((_,i)=>i);
+    const index=candidates[0];
+    const top=countValues(index)[0];
+    result=top
+      ?"The most frequent value in "+headers[index]+" is '"+top[0]+"', appearing "+top[1]+" times ("+format(top[1]/rows.length*100)+"% of records)."
+      :"No category values were found.";
+  }
+  else if(q.includes("highest")||q.includes("lowest")||q.includes("maximum")||q.includes("minimum")){
+    const index=numericColumns[0];
+    if(index===undefined)result="There are no numeric columns to analyse.";
+    else{
+      const values=numericValues(index).filter(v=>v!==null);
+      const s=stats(values);
+      result="Field: "+headers[index]+"\nHighest value: "+format(s.max)+"\nLowest value: "+format(s.min)+"\nAverage: "+format(s.mean);
+    }
+  }
+  else{
+    const match=headers.findIndex(h=>q.includes(h.toLowerCase()));
+    const index=match>=0?match:numericColumns[0];
+
+    if(index===undefined){
+      result="No numeric field is available for statistical analysis. Try asking about missing values or the most common category.";
+    }else if(!numericColumns.includes(index)){
+      const top=countValues(index)[0];
+      result="Field: "+headers[index]+"\nUnique values: "+new Set(rows.map(r=>r[index])).size+"\nMost frequent value: "+(top?top[0]+" ("+top[1]+" records)":"No values");
+    }else{
+      const values=numericValues(index).filter(v=>v!==null);
+      const s=stats(values);
+
+      if(q.includes("sum")||q.includes("total")){
+        result="Total "+headers[index]+": "+format(s.sum);
+      }else if(q.includes("median")){
+        result="Median "+headers[index]+": "+format(s.median);
+      }else if(q.includes("standard deviation")||q.includes("variation")){
+        result="Standard deviation for "+headers[index]+": "+format(s.standardDeviation);
+      }else{
+        result="Field: "+headers[index]+"\nRecords analysed: "+s.count+"\nAverage: "+format(s.mean)+"\nMedian: "+format(s.median)+"\nHighest: "+format(s.max)+"\nLowest: "+format(s.min)+"\nTotal: "+format(s.sum);
+      }
+    }
+  }
+
+  $("answerText").textContent=result;
+  $("answerSource").textContent="Source: "+currentFilename+" · Deterministic calculations on the imported data.";
+  $("answer").classList.add("show");
+}
+
+function loadSample(){
+  const sample=`Order ID,Region,Product,Category,Units,Revenue,Customer Rating
+1001,Gauteng,Laptop,Electronics,3,45000,4.8
+1002,Western Cape,Desk,Furniture,5,12500,4.2
+1003,Gauteng,Monitor,Electronics,8,24000,4.5
+1004,KwaZulu-Natal,Chair,Furniture,12,18000,4.1
+1005,Gauteng,Phone,Electronics,6,54000,4.9
+1006,Western Cape,Desk,Furniture,4,10000,4.0
+1007,Limpopo,Tablet,Electronics,7,21000,4.4
+1008,Gauteng,Chair,Furniture,9,13500,4.3
+1009,KwaZulu-Natal,Laptop,Electronics,2,30000,4.7
+1010,Western Cape,Phone,Electronics,5,45000,4.6
+1011,Gauteng,Desk,Furniture,6,15000,4.2
+1012,Limpopo,Monitor,Electronics,4,12000,4.1
+1013,Gauteng,Laptop,Electronics,1,15000,4.9
+1014,Western Cape,Chair,Furniture,8,12000,4.0
+1015,KwaZulu-Natal,Tablet,Electronics,3,9000,4.5
+1016,Gauteng,Phone,Electronics,4,36000,4.8
+1017,Limpopo,Desk,Furniture,2,5000,3.9
+1018,Western Cape,Monitor,Electronics,5,15000,4.4
+1019,Gauteng,Chair,Furniture,7,10500,4.2
+1020,KwaZulu-Natal,Laptop,Electronics,2,30000,4.7`;
+
+  loadDataset(parseCSV(sample),"AI-Nexus-Sample.csv");
+}
+
+$("fileInput").addEventListener("change",async event=>{
+  const file=event.target.files[0];
+  if(!file)return;
+
+  if(file.size>5*1024*1024){
+    $("fileStatus").textContent="File exceeds the 5 MB demonstration limit.";
+    return;
+  }
+
+  try{
+    const text=await file.text();
+    loadDataset(parseCSV(text),file.name);
+  }catch(error){
+    $("fileStatus").textContent="Unable to read dataset: "+error.message;
+  }
+});
+
+$("sampleButton").addEventListener("click",loadSample);
+
+$("chartColumn").addEventListener("change",renderCharts);
+$("categoryColumn").addEventListener("change",renderCharts);
+
+$("askButton").addEventListener("click",()=>{
+  try{
+    const question=$("questionInput").value.trim();
+    if(!question)throw new Error("Enter a question about your dataset.");
+    answerQuestion(question);
+  }catch(error){
+    alert(error.message);
+  }
+});
+
+$("questionInput").addEventListener("keydown",event=>{
+  if(event.key==="Enter")$("askButton").click();
+});
+
+document.querySelectorAll(".exampleQuestion").forEach(button=>{
+  button.addEventListener("click",()=>{
+    $("questionInput").value=button.dataset.question;
+    $("askButton").click();
+  });
+});
+
+$("dropZone").addEventListener("dragover",event=>{
+  event.preventDefault();
+  $("dropZone").style.borderColor="#79e2be";
+});
+
+$("dropZone").addEventListener("dragleave",()=>{
+  $("dropZone").style.borderColor="";
+});
+
+$("dropZone").addEventListener("drop",async event=>{
+  event.preventDefault();
+  $("dropZone").style.borderColor="";
+  const file=event.dataTransfer.files[0];
+
+  if(!file||!file.name.toLowerCase().endsWith(".csv")){
+    $("fileStatus").textContent="Please drop a CSV file.";
+    return;
+  }
+
+  if(file.size>5*1024*1024){
+    $("fileStatus").textContent="File exceeds the 5 MB demonstration limit.";
+    return;
+  }
+
+  try{
+    loadDataset(parseCSV(await file.text()),file.name);
+  }catch(error){
+    $("fileStatus").textContent="Unable to read dataset: "+error.message;
+  }
+});
+
+$("downloadButton").addEventListener("click",()=>{
+  const report={
+    generatedAt:new Date().toISOString(),
+    filename:currentFilename,
+    records:rows.length,
+    columns:headers,
+    numericSummaries:numericColumns.map(i=>{
+      const s=stats(numericValues(i).filter(v=>v!==null));
+      return {column:headers[i],...s};
+    }),
+    categorySummaries:categoryColumns.map(i=>({
+      column:headers[i],
+      frequencies:countValues(i)
+    })),
+    missingValues:headers.map((h,i)=>({
+      column:h,
+      missing:rows.filter(r=>!String(r[i]??"").trim()).length
+    }))
+  };
+
+  const blob=new Blob([JSON.stringify(report,null,2)],{type:"application/json"});
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement("a");
+  link.href=url;
+  link.download="AI-Nexus-Data-Intelligence-Report.json";
+  link.click();
+  URL.revokeObjectURL(url);
+});
+
+$("clearButton").addEventListener("click",()=>{
+  headers=[];
+  rows=[];
+  numericColumns=[];
+  categoryColumns=[];
+  $("workspace").classList.remove("show");
+  $("fileInput").value="";
+  $("fileStatus").textContent="Dataset cleared. Waiting for a new dataset.";
+});
+
+})();
+</script>
+</body>
+</html>
