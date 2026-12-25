@@ -1,12 +1,12 @@
+
 <!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b13">
-<meta name="description" content="AI Nexus Experiment 005: Groq and NVIDIA Nemotron compete in a live AI game.">
+<meta name="description" content="AI Nexus Experiment 005: Two independent AI agents compete in a live game of tic-tac-toe.">
 <title>AI Agent Arena | AI Nexus Experiment 005</title>
-
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -15,6 +15,7 @@
 :root {
   color-scheme:dark;
   --bg:#080b13;
+  --panel:#101a2a;
   --line:rgba(153,177,210,.16);
   --text:#edf4ff;
   --muted:#91a0b8;
@@ -23,562 +24,134 @@
   --red:#ff5b7e;
   --redGlow:rgba(255,91,126,.15);
   --mint:#69e5c5;
+  --gold:#f4c879;
 }
-
-* { box-sizing:border-box; }
-html { scroll-behavior:smooth; }
-
-body {
-  margin:0;
-  min-height:100vh;
-  color:var(--text);
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;min-height:100vh;color:var(--text);
   background:
-    radial-gradient(ellipse at 15% 0%,rgba(40,120,190,.15),transparent 36rem),
-    radial-gradient(ellipse at 90% 25%,rgba(173,55,98,.11),transparent 34rem),
+    radial-gradient(ellipse at 12% 0%,rgba(40,120,190,.17),transparent 36rem),
+    radial-gradient(ellipse at 90% 24%,rgba(173,55,98,.12),transparent 34rem),
+    radial-gradient(ellipse at 50% 90%,rgba(44,112,112,.07),transparent 36rem),
     var(--bg);
   font-family:"DM Sans",sans-serif;
 }
-
-button { font:inherit; }
-
-.topbar {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:20px;
-  padding:20px clamp(20px,6vw,90px);
+button{font:inherit}
+.topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:20px;
+  padding:18px clamp(20px,6vw,90px);
   border-bottom:1px solid var(--line);
-  background:rgba(8,11,19,.8);
+  background:rgba(8,11,19,.86);
 }
-
-.brand {
-  display:flex;
-  align-items:center;
-  gap:12px;
-  color:var(--text);
-  text-decoration:none;
+.brand{display:flex;align-items:center;gap:12px;color:var(--text);text-decoration:none}
+.brand-mark{
+  width:39px;height:39px;display:grid;place-items:center;
+  border:1px solid rgba(72,186,255,.4);border-radius:11px;
+  color:var(--blue);font-size:24px;box-shadow:0 0 22px var(--blueGlow);
 }
-
-.brand-mark {
-  width:39px;
-  height:39px;
-  display:grid;
-  place-items:center;
-  border:1px solid rgba(72,186,255,.4);
-  border-radius:11px;
-  color:var(--blue);
-  font-size:24px;
-  box-shadow:0 0 22px var(--blueGlow);
+.brand-name{font:700 14px "Space Grotesk",sans-serif;letter-spacing:2px}
+.brand-name span{display:block;margin-top:4px;color:#8494ad;font:600 8px "DM Sans",sans-serif;letter-spacing:1.4px}
+.top-link{color:#a8b7cc;text-decoration:none;font-size:10px;font-weight:700;letter-spacing:1px}
+.top-link:hover{color:var(--mint)}
+main{width:min(1120px,92%);margin:0 auto;padding:55px 0 80px}
+.hero{text-align:center;margin:0 auto 35px;max-width:800px}
+.eyebrow{color:var(--mint);font-size:9px;font-weight:800;letter-spacing:2.5px}
+.pulse{display:inline-block;width:7px;height:7px;margin-right:8px;border-radius:50%;background:var(--mint);box-shadow:0 0 12px var(--mint)}
+h1,h2,h3,p{margin-top:0}
+h1{margin:18px 0 14px;font:700 clamp(42px,7vw,76px)/1.02 "Space Grotesk",sans-serif;letter-spacing:-3px}
+h1 span{color:var(--mint)}
+.hero>p{max-width:680px;margin:0 auto;color:var(--muted);font-size:13px;line-height:1.9}
+.experiment-label{
+  display:inline-flex;align-items:center;gap:8px;margin-top:22px;padding:9px 13px;
+  border:1px solid rgba(105,229,197,.2);border-radius:99px;
+  color:#b8d9d2;font-size:9px;letter-spacing:1.3px;
 }
-
-.brand-name {
-  font:700 14px "Space Grotesk",sans-serif;
-  letter-spacing:2px;
-}
-
-.brand-name span {
-  display:block;
-  margin-top:4px;
-  color:#8494ad;
-  font:600 8px "DM Sans",sans-serif;
-  letter-spacing:1.4px;
-}
-
-.top-link {
-  color:#a8b7cc;
-  text-decoration:none;
-  font-size:10px;
-  font-weight:700;
-  letter-spacing:1px;
-}
-
-.top-link:hover { color:var(--mint); }
-
-main {
-  width:min(1120px,92%);
-  margin:0 auto;
-  padding:55px 0 80px;
-}
-
-.hero {
-  text-align:center;
-  margin:0 auto 35px;
-  max-width:800px;
-}
-
-.eyebrow {
-  color:var(--mint);
-  font-size:9px;
-  font-weight:800;
-  letter-spacing:2.5px;
-}
-
-.pulse {
-  display:inline-block;
-  width:7px;
-  height:7px;
-  margin-right:8px;
-  border-radius:50%;
-  background:var(--mint);
-  box-shadow:0 0 12px var(--mint);
-}
-
-h1,h2,h3,p { margin-top:0; }
-
-h1 {
-  margin:18px 0 14px;
-  font:700 clamp(42px,7vw,76px)/1.02 "Space Grotesk",sans-serif;
-  letter-spacing:-3px;
-}
-
-h1 span { color:var(--mint); }
-
-.hero>p {
-  max-width:660px;
-  margin:0 auto;
-  color:var(--muted);
-  font-size:13px;
-  line-height:1.9;
-}
-
-.experiment-label {
-  display:inline-flex;
-  align-items:center;
-  gap:8px;
-  margin-top:22px;
-  padding:9px 13px;
-  border:1px solid rgba(105,229,197,.2);
-  border-radius:99px;
-  color:#b8d9d2;
-  font-size:9px;
-  letter-spacing:1.3px;
-}
-
-.arena-shell {
-  padding:clamp(18px,3vw,32px);
-  border:1px solid var(--line);
-  border-radius:22px;
-  background:linear-gradient(145deg,rgba(17,27,44,.96),rgba(9,15,27,.97));
+.arena-shell{
+  padding:clamp(18px,3vw,32px);border:1px solid var(--line);border-radius:22px;
+  background:linear-gradient(145deg,rgba(17,27,44,.97),rgba(9,15,27,.98));
   box-shadow:0 28px 90px rgba(0,0,0,.25);
 }
-
-.arena-top {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:15px;
-  margin-bottom:24px;
-}
-
-.arena-top strong {
-  font:700 12px "Space Grotesk",sans-serif;
-  letter-spacing:2px;
-}
-
-.status {
-  color:var(--mint);
-  font-size:9px;
-  font-weight:800;
-  letter-spacing:1.3px;
-}
-
-.status:before {
-  content:"";
-  display:inline-block;
-  width:6px;
-  height:6px;
-  margin-right:7px;
-  border-radius:50%;
-  background:currentColor;
-  vertical-align:1px;
-}
-
-.agents {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:15px;
-}
-
-.agent {
-  min-width:0;
-  padding:20px;
-  border:1px solid var(--line);
-  border-radius:15px;
+.arena-top{display:flex;align-items:center;justify-content:space-between;gap:15px;margin-bottom:24px}
+.arena-top strong{font:700 12px "Space Grotesk",sans-serif;letter-spacing:2px}
+.status{color:var(--mint);font-size:9px;font-weight:800;letter-spacing:1.3px}
+.status:before{content:"";display:inline-block;width:6px;height:6px;margin-right:7px;border-radius:50%;background:currentColor;vertical-align:1px}
+.agents{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.agent{
+  min-width:0;padding:20px;border:1px solid var(--line);border-radius:15px;
   background:rgba(255,255,255,.018);
   transition:border-color .2s,box-shadow .2s,transform .2s;
 }
-
-.agent.blue {
-  --agent:var(--blue);
-  --glow:var(--blueGlow);
-}
-
-.agent.red {
-  --agent:var(--red);
-  --glow:var(--redGlow);
-}
-
-.agent.active {
-  border-color:var(--agent);
-  box-shadow:0 0 26px var(--glow);
-  transform:translateY(-2px);
-}
-
-.agent-head {
-  display:flex;
-  align-items:center;
-  gap:14px;
-}
-
-.agent-symbol {
-  flex:0 0 56px;
-  width:56px;
-  height:56px;
-  display:grid;
-  place-items:center;
-  border:1px solid var(--agent);
-  border-radius:15px;
-  color:var(--agent);
-  font:700 32px "Space Grotesk",sans-serif;
-  background:var(--glow);
+.agent.blue{--agent:var(--blue);--glow:var(--blueGlow)}
+.agent.red{--agent:var(--red);--glow:var(--redGlow)}
+.agent.active{border-color:var(--agent);box-shadow:0 0 26px var(--glow);transform:translateY(-2px)}
+.agent-head{display:flex;align-items:center;gap:14px}
+.agent-symbol{
+  flex:0 0 56px;width:56px;height:56px;display:grid;place-items:center;
+  border:1px solid var(--agent);border-radius:15px;color:var(--agent);
+  font:700 32px "Space Grotesk",sans-serif;background:var(--glow);
   box-shadow:inset 0 0 18px var(--glow);
 }
-
-.agent small {
-  display:block;
-  color:var(--agent);
-  font-size:8px;
-  font-weight:800;
-  letter-spacing:1.5px;
-}
-
-.agent h2 {
-  margin:5px 0 3px;
-  font:700 19px "Space Grotesk",sans-serif;
-}
-
-.agent p {
-  margin:0;
-  color:var(--muted);
-  font-size:10px;
-  line-height:1.5;
-}
-
-.agent-state {
-  margin-top:16px;
-  padding-top:13px;
-  border-top:1px solid var(--line);
-  color:#aab7ca;
-  font-size:9px;
-  line-height:1.7;
-}
-
-.vs {
-  text-align:center;
-  margin:18px 0;
-  color:#7788a1;
-  font-size:9px;
-  font-weight:800;
-  letter-spacing:3px;
-}
-
-.game-layout {
-  display:grid;
-  grid-template-columns:minmax(280px,.95fr) minmax(0,1.05fr);
-  gap:25px;
-  align-items:start;
-  margin-top:28px;
-}
-
-.board-panel,.log-panel {
-  padding:22px;
-  border:1px solid var(--line);
-  border-radius:16px;
-  background:rgba(4,9,18,.45);
-}
-
-.panel-heading {
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:12px;
-  margin-bottom:18px;
-}
-
-.panel-heading h3 {
-  margin:0;
-  font:700 15px "Space Grotesk",sans-serif;
-}
-
-.panel-heading span {
-  color:#8192ab;
-  font-size:8px;
-  font-weight:700;
-  letter-spacing:1px;
-}
-
-.board {
-  display:grid;
-  grid-template-columns:repeat(3,1fr);
-  gap:9px;
-  width:min(100%,360px);
-  margin:0 auto;
-}
-
-.cell {
-  aspect-ratio:1;
-  border:1px solid rgba(142,165,199,.2);
-  border-radius:13px;
-  background:linear-gradient(145deg,#111e31,#0b1423);
-  color:var(--text);
-  font:700 clamp(38px,6vw,62px) "Space Grotesk",sans-serif;
-  cursor:default;
+.agent small{display:block;color:var(--agent);font-size:8px;font-weight:800;letter-spacing:1.5px}
+.agent h2{margin:5px 0 3px;font:700 19px "Space Grotesk",sans-serif}
+.agent p{margin:0;color:var(--muted);font-size:10px;line-height:1.5}
+.agent-state{margin-top:16px;padding-top:13px;border-top:1px solid var(--line);color:#aab7ca;font-size:9px;line-height:1.7}
+.model-route{margin-top:12px;padding:10px 12px;border-radius:9px;background:rgba(255,255,255,.035);color:#b6c5d9;font-size:9px;line-height:1.7}
+.model-route b{color:var(--agent)}
+.vs{text-align:center;margin:18px 0;color:#7788a1;font-size:9px;font-weight:800;letter-spacing:3px}
+.game-layout{display:grid;grid-template-columns:minmax(280px,.95fr) minmax(0,1.05fr);gap:25px;align-items:start;margin-top:28px}
+.board-panel,.log-panel{padding:22px;border:1px solid var(--line);border-radius:16px;background:rgba(4,9,18,.45)}
+.panel-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px}
+.panel-heading h3{margin:0;font:700 15px "Space Grotesk",sans-serif}
+.panel-heading span{color:#8192ab;font-size:8px;font-weight:700;letter-spacing:1px}
+.board{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;width:min(100%,360px);margin:0 auto}
+.cell{
+  aspect-ratio:1;border:1px solid rgba(142,165,199,.2);border-radius:13px;
+  background:linear-gradient(145deg,#111e31,#0b1423);color:var(--text);
+  font:700 clamp(38px,6vw,62px) "Space Grotesk",sans-serif;cursor:default;
   transition:border-color .2s,background .2s;
 }
-
-.cell.x {
-  color:var(--blue);
-  border-color:rgba(72,186,255,.4);
-  background:linear-gradient(145deg,rgba(72,186,255,.12),#0b1423);
-  text-shadow:0 0 24px var(--blueGlow);
+.cell.x{color:var(--blue);border-color:rgba(72,186,255,.4);background:linear-gradient(145deg,rgba(72,186,255,.12),#0b1423);text-shadow:0 0 24px var(--blueGlow)}
+.cell.o{color:var(--red);border-color:rgba(255,91,126,.4);background:linear-gradient(145deg,rgba(255,91,126,.12),#0b1423);text-shadow:0 0 24px var(--redGlow)}
+.cell.winning{border-color:var(--mint);box-shadow:0 0 20px rgba(105,229,197,.16)}
+.board-caption{text-align:center;margin:16px 0 0;color:#8292aa;font-size:9px;line-height:1.7}
+.scoreline{display:flex;justify-content:center;gap:25px;margin-top:20px}
+.scoreline div{text-align:center}
+.scoreline b{display:block;font:700 24px "Space Grotesk",sans-serif}
+.scoreline small{color:#8797af;font-size:8px;letter-spacing:1px}
+.score-x{color:var(--blue)}.score-o{color:var(--red)}
+.controls{display:flex;flex-wrap:wrap;gap:9px;margin-top:21px}
+.action{
+  flex:1;min-width:115px;padding:12px 14px;border:1px solid rgba(105,229,197,.35);
+  border-radius:9px;background:linear-gradient(110deg,rgba(35,140,126,.26),rgba(38,95,143,.25));
+  color:#eafff9;font-size:10px;font-weight:800;letter-spacing:.5px;cursor:pointer;transition:.2s;
 }
-
-.cell.o {
-  color:var(--red);
-  border-color:rgba(255,91,126,.4);
-  background:linear-gradient(145deg,rgba(255,91,126,.12),#0b1423);
-  text-shadow:0 0 24px var(--redGlow);
-}
-
-.cell.winning {
-  border-color:var(--mint);
-  box-shadow:0 0 20px rgba(105,229,197,.16);
-}
-
-.board-caption {
-  text-align:center;
-  margin:16px 0 0;
-  color:#8292aa;
-  font-size:9px;
-  line-height:1.7;
-}
-
-.scoreline {
-  display:flex;
-  justify-content:center;
-  gap:25px;
-  margin-top:20px;
-}
-
-.scoreline div { text-align:center; }
-
-.scoreline b {
-  display:block;
-  font:700 24px "Space Grotesk",sans-serif;
-}
-
-.scoreline small {
-  color:#8797af;
-  font-size:8px;
-  letter-spacing:1px;
-}
-
-.score-x { color:var(--blue); }
-.score-o { color:var(--red); }
-
-.controls {
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  margin-top:21px;
-}
-
-.action {
-  flex:1;
-  min-width:115px;
-  padding:12px 14px;
-  border:1px solid rgba(105,229,197,.35);
-  border-radius:9px;
-  background:linear-gradient(110deg,rgba(35,140,126,.26),rgba(38,95,143,.25));
-  color:#eafff9;
-  font-size:10px;
-  font-weight:800;
-  letter-spacing:.5px;
-  cursor:pointer;
-  transition:.2s;
-}
-
-.action:hover:not(:disabled) {
-  transform:translateY(-2px);
-  border-color:var(--mint);
-  box-shadow:0 7px 22px rgba(105,229,197,.1);
-}
-
-.action.secondary {
-  border-color:var(--line);
-  background:rgba(255,255,255,.035);
-  color:#b6c5db;
-}
-
-.action:disabled {
-  opacity:.38;
-  cursor:not-allowed;
-}
-
-.game-message {
-  min-height:48px;
-  margin-top:15px;
-  padding:13px 14px;
-  border:1px solid var(--line);
-  border-radius:10px;
-  color:#b9c8da;
-  background:rgba(255,255,255,.025);
-  font-size:10px;
-  line-height:1.7;
-}
-
-.game-message.error {
-  border-color:rgba(255,91,126,.4);
-  color:#ffb2c2;
-}
-
-.turn-list {
-  display:grid;
-  gap:10px;
-  max-height:520px;
-  overflow:auto;
-}
-
-.turn-entry {
-  padding:13px;
-  border:1px solid var(--line);
-  border-left:3px solid var(--agent);
-  border-radius:10px;
-  background:rgba(255,255,255,.02);
-}
-
-.turn-entry.x { --agent:var(--blue); }
-.turn-entry.o { --agent:var(--red); }
-
-.turn-entry-head {
-  display:flex;
-  justify-content:space-between;
-  gap:10px;
-  margin-bottom:7px;
-}
-
-.turn-entry-head b {
-  color:var(--agent);
-  font-size:9px;
-  letter-spacing:1px;
-}
-
-.turn-entry-head span {
-  color:#7889a2;
-  font-size:8px;
-}
-
-.turn-entry p {
-  margin:0;
-  color:#c5d2e2;
-  font-size:10px;
-  line-height:1.75;
-}
-
-.empty-log {
-  padding:25px 12px;
-  text-align:center;
-  color:#7889a2;
-  font-size:10px;
-  line-height:1.8;
-}
-
-.result {
-  display:none;
-  margin-top:24px;
-  padding:22px;
-  border:1px solid rgba(105,229,197,.25);
-  border-radius:14px;
-  background:linear-gradient(120deg,rgba(105,229,197,.08),rgba(72,186,255,.04));
-}
-
-.result.visible { display:block; }
-
-.result small {
-  color:var(--mint);
-  font-size:9px;
-  font-weight:800;
-  letter-spacing:1.5px;
-}
-
-.result h2 {
-  margin:9px 0;
-  font:700 24px "Space Grotesk",sans-serif;
-}
-
-.result p {
-  margin:0;
-  color:#b7c8d9;
-  font-size:11px;
-  line-height:1.8;
-}
-
-.transparency {
-  max-width:820px;
-  margin:24px auto 0;
-  color:#71819a;
-  text-align:center;
-  font-size:9px;
-  line-height:1.8;
-}
-
-.footer {
-  padding:25px 20px;
-  border-top:1px solid var(--line);
-  color:#73839c;
-  text-align:center;
-  font-size:9px;
-  line-height:1.9;
-}
-
-.footer b {
-  color:#b6c6db;
-  font:700 12px "Space Grotesk",sans-serif;
-  letter-spacing:2px;
-}
-
-@media(max-width:760px) {
-  .game-layout { grid-template-columns:1fr; }
-  .agents { gap:10px; }
-  .agent { padding:14px; }
-  .agent-head { align-items:flex-start; }
-  .agent-symbol {
-    width:46px;
-    height:46px;
-    flex-basis:46px;
-    font-size:25px;
-  }
-  .agent h2 { font-size:15px; }
-}
-
-@media(max-width:480px) {
-  .topbar { padding:15px 5%; }
-  .brand-name { font-size:12px; }
-  .top-link { font-size:8px; }
-  main { padding-top:38px; }
-  h1 { letter-spacing:-2px; }
-  .agents { grid-template-columns:1fr; }
-  .agent-head { align-items:center; }
-  .board-panel,.log-panel { padding:15px; }
-  .controls { display:grid; grid-template-columns:1fr 1fr; }
-}
-
-@media(prefers-reduced-motion:reduce) {
-  *,*:before,*:after {
-    scroll-behavior:auto!important;
-    transition:none!important;
-  }
-}
+.action:hover:not(:disabled){transform:translateY(-2px);border-color:var(--mint);box-shadow:0 7px 22px rgba(105,229,197,.1)}
+.action.secondary{border-color:var(--line);background:rgba(255,255,255,.035);color:#b6c5db}
+.action:disabled{opacity:.38;cursor:not-allowed}
+.game-message{min-height:48px;margin-top:15px;padding:13px 14px;border:1px solid var(--line);border-radius:10px;color:#b9c8da;background:rgba(255,255,255,.025);font-size:10px;line-height:1.7}
+.game-message.error{border-color:rgba(255,91,126,.4);color:#ffb2c2}
+.turn-list{display:grid;gap:10px;max-height:520px;overflow:auto}
+.turn-entry{padding:13px;border:1px solid var(--line);border-left:3px solid var(--agent);border-radius:10px;background:rgba(255,255,255,.02)}
+.turn-entry.x{--agent:var(--blue)}.turn-entry.o{--agent:var(--red)}
+.turn-entry-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:7px}
+.turn-entry-head b{color:var(--agent);font-size:9px;letter-spacing:1px}
+.turn-entry-head span{color:#7889a2;font-size:8px}
+.turn-entry p{margin:0;color:#c5d2e2;font-size:10px;line-height:1.75}
+.turn-model{margin-top:9px;color:#93a7c1;font-size:8px;line-height:1.6;overflow-wrap:anywhere}
+.fallback-note{display:inline-block;margin-top:8px;padding:5px 8px;border:1px solid rgba(244,200,121,.28);border-radius:6px;color:var(--gold);font-size:8px;font-weight:700;letter-spacing:.4px}
+.empty-log{padding:25px 12px;text-align:center;color:#7889a2;font-size:10px;line-height:1.8}
+.result{display:none;margin-top:24px;padding:22px;border:1px solid rgba(105,229,197,.25);border-radius:14px;background:linear-gradient(120deg,rgba(105,229,197,.08),rgba(72,186,255,.04))}
+.result.visible{display:block}
+.result small{color:var(--mint);font-size:9px;font-weight:800;letter-spacing:1.5px}
+.result h2{margin:9px 0;font:700 24px "Space Grotesk",sans-serif}
+.result p{margin:0;color:#b7c8d9;font-size:11px;line-height:1.8}
+.transparency{max-width:820px;margin:24px auto 0;color:#71819a;text-align:center;font-size:9px;line-height:1.8}
+.footer{padding:25px 20px;border-top:1px solid var(--line);color:#73839c;text-align:center;font-size:9px;line-height:1.9}
+.footer b{color:#b6c6db;font:700 12px "Space Grotesk",sans-serif;letter-spacing:2px}
+@media(max-width:760px){.game-layout{grid-template-columns:1fr}.agents{gap:10px}.agent{padding:14px}.agent-head{align-items:flex-start}.agent-symbol{width:46px;height:46px;flex-basis:46px;font-size:25px}.agent h2{font-size:15px}}
+@media(max-width:480px){.topbar{padding:15px 5%}.brand-name{font-size:12px}.top-link{font-size:8px}main{padding-top:38px}h1{letter-spacing:-2px}.agents{grid-template-columns:1fr}.agent-head{align-items:center}.board-panel,.log-panel{padding:15px}.controls{display:grid;grid-template-columns:1fr 1fr}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
 
@@ -586,160 +159,103 @@ h1 span { color:var(--mint); }
 <header class="topbar">
   <a class="brand" href="./">
     <span class="brand-mark">✳</span>
-    <span class="brand-name">
-      AI NEXUS
-      <span>ARTIFICIAL INTELLIGENCE FUSION LAB</span>
-    </span>
+    <span class="brand-name">AI NEXUS<span>ARTIFICIAL INTELLIGENCE FUSION LAB</span></span>
   </a>
-
   <a class="top-link" href="./">← RETURN TO THE LAB</a>
 </header>
 
 <main>
-  <section class="hero">
-    <div class="eyebrow">
-      <span class="pulse"></span>
-      EXPERIMENT 005 · LIVE AI AGENT MATCH
-    </div>
+<section class="hero">
+  <div class="eyebrow"><span class="pulse"></span>EXPERIMENT 005 · LIVE AI AGENT MATCH</div>
+  <h1>Two models.<br><span>One battlefield.</span></h1>
+  <p>Two independent AI agents take turns making real decisions in a live game of tic-tac-toe. Every move is checked, every response is recorded, and every model gets to play its own game.</p>
+  <div class="experiment-label">NO SCRIPTED MOVES · NO RANDOM SUBSTITUTIONS · NO PAID FALLBACKS</div>
+</section>
 
-    <h1>Two models.<br><span>One battlefield.</span></h1>
+<section class="arena-shell">
+  <div class="arena-top">
+    <strong>THE AI AGENT ARENA</strong>
+    <span class="status" id="arena-status">READY FOR MATCH</span>
+  </div>
 
-    <p>
-      Two independent AI models take turns choosing real moves
-      in a game of tic-tac-toe. The Worker checks every move,
-      keeps the rules honest and records each agent's explanation.
-    </p>
-
-    <div class="experiment-label">
-      NO SCRIPTED MOVES · NO RANDOM SUBSTITUTIONS · NO PAID FALLBACKS
-    </div>
-  </section>
-
-  <section class="arena-shell">
-    <div class="arena-top">
-      <strong>THE AI AGENT ARENA</strong>
-      <span class="status" id="arena-status">READY FOR MATCH</span>
-    </div>
-
-    <div class="agents">
-      <article class="agent blue" id="agent-x">
-        <div class="agent-head">
-          <div class="agent-symbol">X</div>
-          <div>
-            <small>AGENT X · BLUE</small>
-            <h2>Groq</h2>
-            <p>GPT-OSS 20B</p>
-          </div>
+  <div class="agents">
+    <article class="agent blue" id="agent-x">
+      <div class="agent-head">
+        <div class="agent-symbol">X</div>
+        <div>
+          <small>AGENT X · BLUE</small>
+          <h2>Groq · GPT-OSS</h2>
+          <p>20B primary model</p>
         </div>
-        <div class="agent-state">
-          ROLE: FIRST PLAYER · LIVE MODEL DECISIONS
+      </div>
+      <div class="agent-state">ROLE: FIRST PLAYER · LIVE MODEL DECISIONS</div>
+      <div class="model-route"><b>PRIMARY</b> · openai/gpt-oss-20b<br><b>CONTINGENCY</b> · openai/gpt-oss-120b<br>Same Groq connection. Only used if the primary fails or returns an invalid move.</div>
+    </article>
+
+    <article class="agent red" id="agent-o">
+      <div class="agent-head">
+        <div class="agent-symbol">O</div>
+        <div>
+          <small>AGENT O · CRIMSON</small>
+          <h2>NVIDIA Nemotron</h2>
+          <p>Nemotron 3.5 Lightning · OpenRouter</p>
         </div>
-      </article>
+      </div>
+      <div class="agent-state">ROLE: SECOND PLAYER · LIVE MODEL DECISIONS</div>
+      <div class="model-route"><b>MODEL</b> · nvidia/nemotron-3.5-lightning:free<br>Independent second agent. No Groq fallback.</div>
+    </article>
+  </div>
 
-      <article class="agent red" id="agent-o">
-        <div class="agent-head">
-          <div class="agent-symbol">O</div>
-          <div>
-            <small>AGENT O · CRIMSON</small>
-            <h2>NVIDIA Nemotron</h2>
-            <p>Nemotron 3.5 Lightning via existing OpenRouter connection</p>
-          </div>
-        </div>
-        <div class="agent-state">
-          ROLE: SECOND PLAYER · LIVE MODEL DECISIONS
-        </div>
-      </article>
-    </div>
+  <div class="vs">THE MATCH BEGINS WHEN YOU SAY SO</div>
 
-    <div class="vs">THE MATCH BEGINS WHEN YOU SAY SO</div>
+  <div class="game-layout">
+    <section class="board-panel">
+      <div class="panel-heading"><h3>The Board</h3><span id="turn-label">0 / 9 MOVES</span></div>
+      <div class="board" id="board" aria-label="Tic-tac-toe board">
+        <button class="cell" type="button" aria-label="Cell 1" disabled></button>
+        <button class="cell" type="button" aria-label="Cell 2" disabled></button>
+        <button class="cell" type="button" aria-label="Cell 3" disabled></button>
+        <button class="cell" type="button" aria-label="Cell 4" disabled></button>
+        <button class="cell" type="button" aria-label="Cell 5" disabled></button>
+        <button class="cell" type="button" aria-label="Cell 6" disabled></button>
+        <button class="cell" type="button" aria-label="Cell 7" disabled></button>
+        <button class="cell" type="button" aria-label="Cell 8" disabled></button>
+        <button class="cell" type="button" aria-label="Cell 9" disabled></button>
+      </div>
+      <p class="board-caption">The agents make every move. You watch the match unfold.</p>
 
-    <div class="game-layout">
-      <section class="board-panel">
-        <div class="panel-heading">
-          <h3>The Board</h3>
-          <span id="turn-label">0 / 9 MOVES</span>
-        </div>
+      <div class="scoreline">
+        <div><b class="score-x" id="score-x">0</b><small>GROQ WINS</small></div>
+        <div><b id="score-draw">0</b><small>DRAWS</small></div>
+        <div><b class="score-o" id="score-o">0</b><small>NVIDIA WINS</small></div>
+      </div>
 
-        <div class="board" id="board" aria-label="Tic-tac-toe board">
-          <button class="cell" type="button" aria-label="Cell 1" disabled></button>
-          <button class="cell" type="button" aria-label="Cell 2" disabled></button>
-          <button class="cell" type="button" aria-label="Cell 3" disabled></button>
-          <button class="cell" type="button" aria-label="Cell 4" disabled></button>
-          <button class="cell" type="button" aria-label="Cell 5" disabled></button>
-          <button class="cell" type="button" aria-label="Cell 6" disabled></button>
-          <button class="cell" type="button" aria-label="Cell 7" disabled></button>
-          <button class="cell" type="button" aria-label="Cell 8" disabled></button>
-          <button class="cell" type="button" aria-label="Cell 9" disabled></button>
-        </div>
+      <div class="controls">
+        <button class="action" id="auto-button" type="button">▶ RUN FULL MATCH</button>
+        <button class="action secondary" id="step-button" type="button">NEXT MOVE</button>
+        <button class="action secondary" id="reset-button" type="button">↻ RESET</button>
+      </div>
 
-        <p class="board-caption">
-          The agents make every move. You watch the match unfold.
-        </p>
+      <div class="game-message" id="game-message" role="status" aria-live="polite">Ready. Start the match to let Groq choose the opening move.</div>
+      <div class="result" id="result">
+        <small>MATCH COMPLETE</small>
+        <h2 id="result-title"></h2>
+        <p id="result-copy"></p>
+      </div>
+    </section>
 
-        <div class="scoreline">
-          <div>
-            <b class="score-x" id="score-x">0</b>
-            <small>GROQ WINS</small>
-          </div>
-          <div>
-            <b id="score-draw">0</b>
-            <small>DRAWS</small>
-          </div>
-          <div>
-            <b class="score-o" id="score-o">0</b>
-            <small>NVIDIA WINS</small>
-          </div>
-        </div>
+    <section class="log-panel">
+      <div class="panel-heading"><h3>Live Move Log</h3><span>MODEL EXPLANATIONS</span></div>
+      <div class="turn-list" id="turn-list">
+        <div class="empty-log">No moves yet.<br>Each entry will appear after its model responds.</div>
+      </div>
+    </section>
+  </div>
+</section>
 
-        <div class="controls">
-          <button class="action" id="auto-button" type="button">
-            ▶ RUN FULL MATCH
-          </button>
-
-          <button class="action secondary" id="step-button" type="button">
-            NEXT MOVE
-          </button>
-
-          <button class="action secondary" id="reset-button" type="button">
-            ↻ RESET
-          </button>
-        </div>
-
-        <div class="game-message" id="game-message" role="status" aria-live="polite">
-          Ready. Start the match to let Groq choose the opening move.
-        </div>
-
-        <div class="result" id="result">
-          <small>MATCH COMPLETE</small>
-          <h2 id="result-title"></h2>
-          <p id="result-copy"></p>
-        </div>
-      </section>
-
-      <section class="log-panel">
-        <div class="panel-heading">
-          <h3>Live Move Log</h3>
-          <span>MODEL EXPLANATIONS</span>
-        </div>
-
-        <div class="turn-list" id="turn-list">
-          <div class="empty-log">
-            No moves yet.<br>
-            Each entry will appear after its model responds.
-          </div>
-        </div>
-      </section>
-    </div>
-  </section>
-
-  <p class="transparency">
-    Each turn sends the validated match history to exactly one model:
-    Groq for X or NVIDIA Nemotron for O. The browser does not choose
-    moves. If a model fails, returns unreadable output or proposes an
-    illegal move, the match pauses. No random move is substituted and
-    no paid provider is used. The match exists only in this browser
-    session and is not saved to a database.
-  </p>
+<p class="transparency">
+  Each turn sends the validated match history to one model: Groq for X or NVIDIA Nemotron for O. Groq GPT-OSS 120B is only a contingency for GPT-OSS 20B. The browser never chooses moves. If the required model attempts fail, the match pauses. No random move is substituted and no paid provider is used. Match history and scores remain in this browser session and are not saved to an AI Nexus database.
+</p>
 </main>
 
 <footer class="footer">
@@ -752,23 +268,18 @@ h1 span { color:var(--mint); }
 (() => {
   const boardEl = document.getElementById("board");
   const cells = [...boardEl.querySelectorAll(".cell")];
-
   const statusEl = document.getElementById("arena-status");
   const turnLabel = document.getElementById("turn-label");
   const messageEl = document.getElementById("game-message");
   const logEl = document.getElementById("turn-list");
-
   const autoButton = document.getElementById("auto-button");
   const stepButton = document.getElementById("step-button");
   const resetButton = document.getElementById("reset-button");
-
   const resultEl = document.getElementById("result");
   const resultTitle = document.getElementById("result-title");
   const resultCopy = document.getElementById("result-copy");
-
   const agentX = document.getElementById("agent-x");
   const agentO = document.getElementById("agent-o");
-
   const scoreXEl = document.getElementById("score-x");
   const scoreOEl = document.getElementById("score-o");
   const scoreDrawEl = document.getElementById("score-draw");
@@ -777,20 +288,14 @@ h1 span { color:var(--mint); }
   let busy = false;
   let autoplay = false;
   let completed = false;
-
   let scoreX = 0;
   let scoreO = 0;
   let scoreDraw = 0;
-
   let winningCells = [];
 
   function boardFromMoves() {
     const board = Array(9).fill(null);
-
-    moves.forEach(move => {
-      board[move.cell] = move.player;
-    });
-
+    moves.forEach(move => { board[move.cell] = move.player; });
     return board;
   }
 
@@ -801,49 +306,28 @@ h1 span { color:var(--mint); }
 
   function setBusy(value) {
     busy = value;
-
     autoButton.disabled = value || completed || autoplay;
     stepButton.disabled = value || completed || autoplay;
     resetButton.disabled = value;
 
-    autoButton.textContent =
-      value && autoplay
-        ? "MATCH IN PROGRESS..."
-        : moves.length
-          ? "▶ CONTINUE MATCH"
-          : "▶ RUN FULL MATCH";
+    autoButton.textContent = value && autoplay
+      ? "MATCH IN PROGRESS..."
+      : moves.length ? "▶ CONTINUE MATCH" : "▶ RUN FULL MATCH";
 
-    agentX.classList.toggle(
-      "active",
-      value && moves.length % 2 === 0
-    );
-
-    agentO.classList.toggle(
-      "active",
-      value && moves.length % 2 === 1
-    );
+    agentX.classList.toggle("active", value && moves.length % 2 === 0);
+    agentO.classList.toggle("active", value && moves.length % 2 === 1);
   }
 
   function renderBoard() {
     const board = boardFromMoves();
-
     cells.forEach((cell, index) => {
       const value = board[index];
-
       cell.textContent = value || "";
       cell.className = "cell";
-
-      if (value) {
-        cell.classList.add(value.toLowerCase());
-      }
-
-      if (winningCells.includes(index)) {
-        cell.classList.add("winning");
-      }
+      if (value) cell.classList.add(value.toLowerCase());
+      if (winningCells.includes(index)) cell.classList.add("winning");
     });
-
     turnLabel.textContent = `${moves.length} / 9 MOVES`;
-
     scoreXEl.textContent = scoreX;
     scoreOEl.textContent = scoreO;
     scoreDrawEl.textContent = scoreDraw;
@@ -851,9 +335,7 @@ h1 span { color:var(--mint); }
 
   function renderLog() {
     if (!moves.length) {
-      logEl.innerHTML =
-        '<div class="empty-log">No moves yet.<br>Each entry will appear after its model responds.</div>';
-
+      logEl.innerHTML = '<div class="empty-log">No moves yet.<br>Each entry will appear after its model responds.</div>';
       return;
     }
 
@@ -867,22 +349,28 @@ h1 span { color:var(--mint); }
       head.className = "turn-entry-head";
 
       const speaker = document.createElement("b");
-
-      speaker.textContent =
-        move.player === "X"
-          ? "AGENT X · GROQ"
-          : "AGENT O · NVIDIA";
+      speaker.textContent = move.player === "X" ? "AGENT X · GROQ" : "AGENT O · NVIDIA";
 
       const number = document.createElement("span");
-
-      number.textContent =
-        `TURN ${String(index + 1).padStart(2, "0")} · CELL ${move.cell + 1}`;
+      number.textContent = `TURN ${String(index + 1).padStart(2, "0")} · CELL ${move.cell + 1}`;
 
       const reason = document.createElement("p");
       reason.textContent = move.reason;
 
+      const model = document.createElement("div");
+      model.className = "turn-model";
+      model.textContent = `RESPONDED: ${move.model || move.provider || "Model not identified"}`;
+
       head.append(speaker, number);
-      entry.append(head, reason);
+      entry.append(head, reason, model);
+
+      if (move.fallbackUsed) {
+        const fallback = document.createElement("span");
+        fallback.className = "fallback-note";
+        fallback.textContent = "FALLBACK USED · GPT-OSS 120B";
+        entry.append(fallback);
+      }
+
       logEl.append(entry);
     });
 
@@ -896,108 +384,68 @@ h1 span { color:var(--mint); }
 
     if (data.winner) {
       const lines = [
-        [0,1,2], [3,4,5], [6,7,8],
-        [0,3,6], [1,4,7], [2,5,8],
-        [0,4,8], [2,4,6]
+        [0,1,2],[3,4,5],[6,7,8],
+        [0,3,6],[1,4,7],[2,5,8],
+        [0,4,8],[2,4,6]
       ];
-
       const board = boardFromMoves();
-
-      winningCells =
-        lines.find(line =>
-          line.every(index => board[index] === data.winner)
-        ) || [];
+      winningCells = lines.find(line => line.every(index => board[index] === data.winner)) || [];
 
       if (data.winner === "X") {
-        scoreX += 1;
-
+        scoreX++;
         resultTitle.textContent = "Groq takes the match.";
-
-        resultCopy.textContent =
-          "Agent X completed a winning line. The final board was validated by the AI Nexus Worker.";
+        resultCopy.textContent = "Agent X completed a winning line. The final board was validated by the AI Nexus Worker.";
       } else {
-        scoreO += 1;
-
-        resultTitle.textContent =
-          "NVIDIA Nemotron takes the match.";
-
-        resultCopy.textContent =
-          "Agent O completed a winning line. The final board was validated by the AI Nexus Worker.";
+        scoreO++;
+        resultTitle.textContent = "NVIDIA Nemotron takes the match.";
+        resultCopy.textContent = "Agent O completed a winning line. The final board was validated by the AI Nexus Worker.";
       }
     } else {
-      scoreDraw += 1;
-
-      resultTitle.textContent =
-        "A draw. Neither model blinked.";
-
-      resultCopy.textContent =
-        "The board is full and neither agent completed a winning line.";
+      scoreDraw++;
+      resultTitle.textContent = "A draw. Neither model blinked.";
+      resultCopy.textContent = "The board is full and neither agent completed a winning line.";
     }
 
     resultEl.classList.add("visible");
     statusEl.textContent = "MATCH COMPLETE";
-
     agentX.classList.remove("active");
     agentO.classList.remove("active");
-
     renderBoard();
     setBusy(false);
-
     autoButton.disabled = true;
     stepButton.disabled = true;
   }
 
   async function requestNextMove() {
-    if (busy || completed) {
-      return false;
-    }
+    if (busy || completed) return false;
 
     setBusy(true);
-
-    statusEl.textContent =
-      moves.length % 2 === 0
-        ? "GROQ IS THINKING"
-        : "NVIDIA IS THINKING";
-
-    setMessage(
-      moves.length % 2 === 0
-        ? "Agent X is considering the current board and selecting its move..."
-        : "Agent O is analysing the board and selecting its move..."
-    );
+    statusEl.textContent = moves.length % 2 === 0 ? "GROQ IS THINKING" : "NVIDIA IS THINKING";
+    setMessage(moves.length % 2 === 0
+      ? "Agent X is considering the board and selecting its move..."
+      : "Agent O is analysing the board and selecting its move...");
 
     try {
       const response = await fetch("/api/arena/move", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-          moves: moves.map(({ player, cell }) => ({
-            player,
-            cell
-          }))
+        method:"POST",
+        headers:{"Content-Type":"application/json"},
+        body:JSON.stringify({
+          moves:moves.map(({player,cell}) => ({player,cell}))
         })
       });
 
       let data;
-
       try {
         data = await response.json();
       } catch {
-        throw new Error(
-          `The Arena returned an unreadable response (HTTP ${response.status}).`
-        );
+        throw new Error(`The Arena returned an unreadable response (HTTP ${response.status}).`);
       }
 
       if (!response.ok) {
-        throw new Error(
-          data.error ||
-          `The move request failed (HTTP ${response.status}).`
-        );
+        throw new Error(data.error || `The move request failed (HTTP ${response.status}).`);
       }
 
-      const expectedPlayer =
-        moves.length % 2 === 0 ? "X" : "O";
+      const expectedPlayer = moves.length % 2 === 0 ? "X" : "O";
 
       if (
         data.player !== expectedPlayer ||
@@ -1006,23 +454,26 @@ h1 span { color:var(--mint); }
         data.move > 8 ||
         boardFromMoves()[data.move] !== null
       ) {
-        throw new Error(
-          "The Worker response failed the browser's move validation. No move was added."
-        );
+        throw new Error("The Worker response failed the browser's move validation. No move was added.");
       }
 
       moves.push({
-        player: data.player,
-        cell: data.move,
-        reason: data.reason || "No explanation was supplied."
+        player:data.player,
+        cell:data.move,
+        reason:data.reason || "No explanation was supplied.",
+        provider:data.provider || "",
+        model:data.model || data.modelName || data.provider || "Model not identified",
+        fallbackUsed:data.fallbackUsed === true
       });
 
       renderBoard();
       renderLog();
 
-      setMessage(
-        `${data.provider} chose cell ${data.move + 1}. ${data.reason || ""}`
-      );
+      const fallbackText = data.fallbackUsed
+        ? " Groq's GPT-OSS 20B primary failed, so GPT-OSS 120B handled this move."
+        : "";
+
+      setMessage(`${data.provider || "The model"} chose cell ${data.move + 1}. ${data.reason || ""}${fallbackText}`);
 
       if (data.status === "won" || data.status === "draw") {
         showCompletion(data);
@@ -1030,19 +481,12 @@ h1 span { color:var(--mint); }
       }
 
       statusEl.textContent = "MATCH IN PROGRESS";
-
       return true;
 
     } catch (error) {
       statusEl.textContent = "TURN PAUSED";
-
-      setMessage(
-        error.message || "The model could not complete its move.",
-        true
-      );
-
+      setMessage(error.message || "The model could not complete its move.", true);
       autoplay = false;
-
       return false;
 
     } finally {
@@ -1051,52 +495,32 @@ h1 span { color:var(--mint); }
   }
 
   async function runFullMatch() {
-    if (busy || completed || autoplay) {
-      return;
-    }
+    if (busy || completed || autoplay) return;
 
     autoplay = true;
     setBusy(false);
 
-    while (
-      autoplay &&
-      !completed &&
-      moves.length < 9
-    ) {
+    while (autoplay && !completed && moves.length < 9) {
       const continued = await requestNextMove();
-
-      if (!continued) {
-        break;
-      }
-
-      await new Promise(resolve =>
-        setTimeout(resolve, 650)
-      );
+      if (!continued) break;
+      await new Promise(resolve => setTimeout(resolve, 650));
     }
 
     autoplay = false;
     setBusy(false);
 
     if (!completed) {
-      statusEl.textContent =
-        moves.length ? "READY FOR NEXT TURN" : "READY FOR MATCH";
+      statusEl.textContent = moves.length ? "READY FOR NEXT TURN" : "READY FOR MATCH";
     }
   }
 
   autoButton.addEventListener("click", runFullMatch);
 
   stepButton.addEventListener("click", async () => {
-    if (busy || completed || autoplay) {
-      return;
-    }
-
+    if (busy || completed || autoplay) return;
     await requestNextMove();
-
     if (!completed) {
-      autoButton.textContent =
-        moves.length
-          ? "▶ CONTINUE MATCH"
-          : "▶ RUN FULL MATCH";
+      autoButton.textContent = moves.length ? "▶ CONTINUE MATCH" : "▶ RUN FULL MATCH";
     }
   });
 
@@ -1106,19 +530,12 @@ h1 span { color:var(--mint); }
     autoplay = false;
     completed = false;
     winningCells = [];
-
     resultEl.classList.remove("visible");
     statusEl.textContent = "READY FOR MATCH";
-
-    setMessage(
-      "Board reset. Start the match to let Groq choose the opening move."
-    );
-
+    setMessage("Board reset. Start the match to let Groq choose the opening move.");
     agentX.classList.remove("active");
     agentO.classList.remove("active");
-
     autoButton.textContent = "▶ RUN FULL MATCH";
-
     renderBoard();
     renderLog();
     setBusy(false);
