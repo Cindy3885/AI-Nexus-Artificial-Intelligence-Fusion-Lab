@@ -1,5 +1,6 @@
 
 const GROQ_MODEL = "openai/gpt-oss-20b";
+const GROQ_FALLBACK_MODEL = "openai/gpt-oss-120b";
 const GEMINI_MODEL = "gemini-3.8-flash";
 const NVIDIA_MODEL = "nvidia/nemotron-3.5-lightning:free";
 
@@ -119,6 +120,8 @@ async function callGroqText(systemPrompt, userPrompt, options = {}) {
     throw new Error("Groq API key is not configured in Cloudflare.");
   }
 
+  const selectedModel = options.model || GROQ_MODEL;
+
   const response = await fetch(
     "https://api.groq.com/openai/v1/chat/completions",
     {
@@ -128,7 +131,7 @@ async function callGroqText(systemPrompt, userPrompt, options = {}) {
         "Content-Type": "application/json"
       },
       body: JSON.stringify({
-        model: GROQ_MODEL,
+        model: selectedModel,
         messages: [
           { role: "system", content: systemPrompt },
           { role: "user", content: userPrompt }
@@ -142,16 +145,16 @@ async function callGroqText(systemPrompt, userPrompt, options = {}) {
 
   if (!response.ok) {
     const detail = await response.text();
-    console.error("Groq API error:", detail);
-    throw new Error(`Groq returned HTTP ${response.status}.`);
+    console.error(`Groq API error (${selectedModel}):`, detail);
+    throw new Error(`${selectedModel} returned HTTP ${response.status}.`);
   }
 
   const data = await response.json();
   const content = data?.choices?.[0]?.message?.content;
 
   if (typeof content !== "string" || !content.trim()) {
-    console.error("Groq empty response:", data);
-    throw new Error("Groq returned an empty response.");
+    console.error(`Groq empty response (${selectedModel}):`, data);
+    throw new Error(`${selectedModel} returned an empty response.`);
   }
 
   return content.trim();
@@ -865,7 +868,7 @@ Keep the synthesis under 100 words.`;
 
 // ============================================================
 // EXPERIMENT 005: AI AGENT ARENA
-// Agent X = Groq GPT-OSS 20B
+// Agent X = Groq GPT-OSS 20B, then GPT-OSS 120B fallback
 // Agent O = NVIDIA Nemotron 3.5 Lightning via OpenRouter
 // ============================================================
 
@@ -935,19 +938,93 @@ function validateArenaHistory(moves) {
   return board;
 }
 
-async function askArenaGroq(systemPrompt, userPrompt, env, signal) {
-  const content = await callGroqText(
-    systemPrompt,
-    userPrompt,
-    {
-      env,
-      signal,
-      temperature: 0.15,
-      maxTokens: 220
+function isLegalArenaDecision(decision, available) {
+  if (!decision || typeof decision !== "object") {
+    return false;
+  }
+
+  const cell = decision.move;
+
+  return Number.isInteger(cell) &&
+    available.includes(cell) &&
+    typeof decision.reason === "string" &&
+    decision.reason.trim().length > 0;
+}
+
+async function askArenaGroq(systemPrompt, userPrompt, env, signal, available) {
+  let primaryError;
+
+  try {
+    const content = await callGroqText(
+      systemPrompt,
+      userPrompt,
+      {
+        env,
+        signal,
+        temperature: 0.15,
+        maxTokens: 1000,
+        model: GROQ_MODEL
+      }
+    );
+
+    const decision = parseJsonContent(content);
+
+    if (isLegalArenaDecision(decision, available)) {
+      return {
+        decision,
+        model: GROQ_MODEL,
+        fallbackUsed: false
+      };
     }
+
+    primaryError = new Error(
+      "GPT-OSS 20B returned an invalid or illegal move."
+    );
+
+    console.warn("Arena primary Groq decision rejected:", decision);
+  } catch (error) {
+    primaryError = error;
+    console.warn("Arena primary Groq model failed:", error.message);
+  }
+
+  console.warn(
+    "Arena is attempting the approved Groq fallback:",
+    GROQ_FALLBACK_MODEL
   );
 
-  return parseJsonContent(content);
+  try {
+    const fallbackContent = await callGroqText(
+      systemPrompt,
+      userPrompt,
+      {
+        env,
+        signal,
+        temperature: 0.15,
+        maxTokens: 1000,
+        model: GROQ_FALLBACK_MODEL
+      }
+    );
+
+    const fallbackDecision = parseJsonContent(fallbackContent);
+
+    if (!isLegalArenaDecision(fallbackDecision, available)) {
+      throw new Error(
+        "GPT-OSS 120B returned an invalid or illegal move."
+      );
+    }
+
+    return {
+      decision: fallbackDecision,
+      model: GROQ_FALLBACK_MODEL,
+      fallbackUsed: true
+    };
+  } catch (fallbackError) {
+    console.error("Arena Groq fallback failed:", fallbackError);
+
+    throw new Error(
+      `GPT-OSS 20B failed (${primaryError?.message || "unknown error"}); GPT-OSS 120B fallback failed (${fallbackError.message || "unknown error"}).`
+    );
+  }
 }
 
 async function askArenaNvidia(systemPrompt, userPrompt, env, signal) {
@@ -1008,13 +1085,18 @@ async function handleArenaMove(request, env) {
     .map((value, index) => value === null ? index : null)
     .filter(value => value !== null);
 
-  const provider = player === "X" ? "Groq" : "NVIDIA Nemotron";
-  const model = player === "X" ? GROQ_MODEL : NVIDIA_MODEL;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 35000);
+
+  let provider = player === "X" ? "Groq" : "NVIDIA Nemotron";
+  let model = player === "X" ? GROQ_MODEL : NVIDIA_MODEL;
+  let fallbackUsed = false;
 
   const systemPrompt = player === "X"
     ? `
 You are Agent X, the BLUE player in a live tic-tac-toe match.
-You are powered by Groq GPT-OSS 20B.
+You are powered by Groq. Your primary model is GPT-OSS 20B.
+A larger GPT-OSS model may be used only if the primary model fails.
 
 Your objective is to win against an independent AI opponent.
 
@@ -1072,25 +1154,31 @@ The move must be an integer matching one of the available cell indexes.
     move_history: body.moves
   });
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 35000);
-
   try {
-    const decision = player === "X"
-      ? await askArenaGroq(
-          systemPrompt,
-          userPrompt,
-          env,
-          controller.signal
-        )
-      : await askArenaNvidia(
-          systemPrompt,
-          userPrompt,
-          env,
-          controller.signal
-        );
+    let decision;
 
-    const cell = Number(decision.move);
+    if (player === "X") {
+      const result = await askArenaGroq(
+        systemPrompt,
+        userPrompt,
+        env,
+        controller.signal,
+        available
+      );
+
+      decision = result.decision;
+      model = result.model;
+      fallbackUsed = result.fallbackUsed;
+    } else {
+      decision = await askArenaNvidia(
+        systemPrompt,
+        userPrompt,
+        env,
+        controller.signal
+      );
+    }
+
+    const cell = decision.move;
     const reason = typeof decision.reason === "string"
       ? decision.reason.trim().slice(0, 240)
       : "";
@@ -1104,6 +1192,7 @@ The move must be an integer matching one of the available cell indexes.
     ) {
       console.error("Arena illegal move:", {
         provider,
+        model,
         decision,
         available
       });
@@ -1111,7 +1200,8 @@ The move must be an integer matching one of the available cell indexes.
       return jsonResponse({
         error: `${provider} proposed an illegal move. No move was substituted. Retry this turn.`,
         provider,
-        model
+        model,
+        fallbackUsed
       }, 502);
     }
 
@@ -1125,6 +1215,7 @@ The move must be an integer matching one of the available cell indexes.
       player,
       provider,
       model,
+      fallbackUsed,
       move: cell,
       reason: reason || "The agent selected this legal move.",
       board,
@@ -1141,7 +1232,10 @@ The move must be an integer matching one of the available cell indexes.
     return jsonResponse({
       error: error.name === "AbortError"
         ? `${provider} timed out. No move was made. Please retry.`
-        : `${provider} could not complete its turn: ${error.message}`
+        : `${provider} could not complete its turn: ${error.message}`,
+      provider,
+      model,
+      fallbackUsed
     }, 502);
   } finally {
     clearTimeout(timeout);
@@ -1152,14 +1246,16 @@ The move must be an integer matching one of the available cell indexes.
 // EXPERIMENT 006: AI ART DUEL
 // Artist 1: FLUX.1 Schnell
 // Artist 2: FLUX.2 Klein 4B
+// Artist 3: FLUX.2 Klein 9B
 // Existing Cloudflare Workers AI binding: env.AI
 // ============================================================
 
 const ART_DUEL_PROMPT =
-  "Create a beautiful, imaginative painting representing yourself as an AI artist enjoying a day on a sunny beach, with dogs playing happily nearby. Make it visually expressive, warm, detailed and full of personality. This must be an original painting, not a photograph.";
+  "Create a beautiful, imaginative original painting representing yourself as a distinctive AI artist enjoying a day on a sunny South African beach. Show happy dogs playing nearby, with expressive personalities, warm sunlight, interesting details and a vivid sense of place. Make the scene feel like a carefully composed piece of art, not a stock image or photograph. Give the painting its own visual character and artistic interpretation.";
 
 const ART_MODEL_ONE = "@cf/black-forest-labs/flux-1-schnell";
 const ART_MODEL_TWO = "@cf/black-forest-labs/flux-2-klein-4b";
+const ART_MODEL_THREE = "@cf/black-forest-labs/flux-2-klein-9b";
 
 function artImageDataUri(result) {
   const image = result?.image;
@@ -1191,15 +1287,13 @@ function artImageDataUri(result) {
 async function generateFluxSchnell(env) {
   const result = await env.AI.run(ART_MODEL_ONE, {
     prompt: ART_DUEL_PROMPT,
-    width: 768,
-    height: 512,
-    seed: Math.floor(Math.random() * 2147483647)
+    steps: 4
   });
 
   return artImageDataUri(result);
 }
 
-async function generateFluxKlein(env) {
+async function generateFluxKleinModel(env, model) {
   const form = new FormData();
 
   form.append("prompt", ART_DUEL_PROMPT);
@@ -1209,7 +1303,7 @@ async function generateFluxKlein(env) {
   const formResponse = new Response(form);
   const contentType = formResponse.headers.get("content-type");
 
-  const result = await env.AI.run(ART_MODEL_TWO, {
+  const result = await env.AI.run(model, {
     multipart: {
       body: formResponse.body,
       contentType
@@ -1217,6 +1311,14 @@ async function generateFluxKlein(env) {
   });
 
   return artImageDataUri(result);
+}
+
+async function generateFluxKlein(env) {
+  return generateFluxKleinModel(env, ART_MODEL_TWO);
+}
+
+async function generateFluxKleinNine(env) {
+  return generateFluxKleinModel(env, ART_MODEL_THREE);
 }
 
 async function handleArtDuel(request, env) {
@@ -1237,7 +1339,7 @@ async function handleArtDuel(request, env) {
   if (previous && now - previous.start < 60000) {
     if (previous.count >= 2) {
       return jsonResponse({
-        error: "Please wait a minute before generating another pair of paintings."
+        error: "Please wait a minute before generating another gallery."
       }, 429);
     }
 
@@ -1250,21 +1352,31 @@ async function handleArtDuel(request, env) {
 
   const results = await Promise.allSettled([
     generateFluxSchnell(env),
-    generateFluxKlein(env)
+    generateFluxKlein(env),
+    generateFluxKleinNine(env)
   ]);
 
   const artists = [
     {
       id: "artist-one",
-      name: "ARTIST ONE",
+      name: "THE QUICK IMPRESSIONIST",
+      style: "FLUX.1 SCHNELL",
       model: ART_MODEL_ONE,
       result: results[0]
     },
     {
       id: "artist-two",
-      name: "ARTIST TWO",
+      name: "THE DETAIL SEEKER",
+      style: "FLUX.2 KLEIN 4B",
       model: ART_MODEL_TWO,
       result: results[1]
+    },
+    {
+      id: "artist-three",
+      name: "THE EXPERIMENTALIST",
+      style: "FLUX.2 KLEIN 9B",
+      model: ART_MODEL_THREE,
+      result: results[2]
     }
   ];
 
@@ -1273,6 +1385,7 @@ async function handleArtDuel(request, env) {
       return {
         id: artist.id,
         name: artist.name,
+        style: artist.style,
         model: artist.model,
         status: "success",
         image: artist.result.value
@@ -1287,6 +1400,7 @@ async function handleArtDuel(request, env) {
     return {
       id: artist.id,
       name: artist.name,
+      style: artist.style,
       model: artist.model,
       status: "error",
       error
@@ -1299,8 +1413,10 @@ async function handleArtDuel(request, env) {
 
   if (successful === 0) {
     return jsonResponse({
-      error: "Neither artist could complete the painting.",
-      images
+      error: "None of the three artists could complete a painting.",
+      images,
+      successful: 0,
+      total: 3
     }, 502);
   }
 
@@ -1310,7 +1426,7 @@ async function handleArtDuel(request, env) {
     prompt: ART_DUEL_PROMPT,
     images,
     successful,
-    total: 2,
+    total: 3,
     duration_ms: Date.now() - started,
     privacy: "Images are returned to the visitor's browser. This application does not save them to an AI Nexus database."
   });
