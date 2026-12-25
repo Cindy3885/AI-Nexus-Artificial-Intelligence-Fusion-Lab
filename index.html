@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#080b13">
-<meta name="description" content="AI Nexus: six practical AI experiments exploring multi-model intelligence, agent collaboration, creative perspectives, AI debate, autonomous game-playing agents and AI image generation.">
+<meta name="description" content="AI Nexus: seven practical AI experiments exploring multi-model intelligence, agent collaboration, creative perspectives, AI debate, autonomous game-playing agents, AI image generation and AI marketing concepts.">
 <title>AI Nexus | Artificial Intelligence Fusion Lab</title>
 
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -133,6 +133,11 @@
   color:#e5aaff;
 }
 
+.dropdown-number.marketing-number {
+  border-color:rgba(105,224,190,.4);
+  color:#79e2be;
+}
+
 .dropdown-copy strong {
   display:block;
   color:#e9edf8;
@@ -226,6 +231,13 @@
   border-color:rgba(205,119,255,.25);
 }
 
+.experiment-card.marketing-card {
+  background:
+    radial-gradient(ellipse at 90% 0%,rgba(105,224,190,.15),transparent 50%),
+    linear-gradient(145deg,#102a2a,#0c1422);
+  border-color:rgba(105,224,190,.28);
+}
+
 .experiment-card:hover.oracle-card {
   border-color:rgba(169,154,255,.6);
 }
@@ -240,6 +252,10 @@
 
 .experiment-card:hover.art-card {
   border-color:rgba(205,119,255,.65);
+}
+
+.experiment-card:hover.marketing-card {
+  border-color:rgba(105,224,190,.7);
 }
 
 .experiment-card-top {
@@ -269,6 +285,10 @@
 
 .art-card .experiment-card-number {
   color:#e5aaff;
+}
+
+.marketing-card .experiment-card-number {
+  color:#79e2be;
 }
 
 .experiment-card h3 {
@@ -322,6 +342,10 @@
 
 .art-card .experiment-card-link {
   color:#e5aaff;
+}
+
+.marketing-card .experiment-card-link {
+  color:#79e2be;
 }
 
 /* Experiment status labels */
@@ -469,7 +493,6 @@
   top:19%;
   font-size:8px;
   letter-spacing:2px;
-  opacity:.8;
 }
 
 .debate-orb b {
@@ -499,6 +522,64 @@
   font-size:10px;
   font-weight:800;
   letter-spacing:2px;
+}
+
+/* Marketing preview */
+
+.marketing-preview {
+  border-color:rgba(105,224,190,.27);
+  background:
+    radial-gradient(ellipse at 85% 45%,rgba(105,224,190,.14),transparent 38%),
+    radial-gradient(ellipse at 10% 15%,rgba(88,170,160,.12),transparent 40%),
+    #0c1321;
+}
+
+.marketing-preview .debate-preview h2 em {
+  color:#79e2be;
+}
+
+.marketing-preview .debate-launch {
+  border-color:rgba(105,224,190,.55);
+  background:linear-gradient(110deg,rgba(38,145,125,.35),rgba(45,110,105,.25));
+}
+
+.marketing-preview .debate-launch:hover {
+  box-shadow:0 8px 25px rgba(105,224,190,.12);
+}
+
+.marketing-preview .debate-preview-visual {
+  gap:13px;
+}
+
+.marketing-orb {
+  width:clamp(82px,11vw,125px);
+  aspect-ratio:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  flex-direction:column;
+  position:relative;
+  border-radius:50%;
+  border:1px solid rgba(105,224,190,.65);
+  color:#9af0d4;
+  background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.12),transparent 55%),#102b2a;
+  box-shadow:0 0 30px rgba(105,224,190,.17),inset 0 0 24px rgba(105,224,190,.1);
+}
+
+.marketing-orb span {
+  position:absolute;
+  top:19%;
+  font-size:8px;
+  letter-spacing:2px;
+}
+
+.marketing-orb b {
+  font:700 clamp(29px,4vw,45px) "Space Grotesk",sans-serif;
+}
+
+.marketing-orb small {
+  font-size:8px;
+  letter-spacing:1px;
 }
 
 /* =========================================
@@ -681,6 +762,14 @@
             <small>One creative prompt. Three image models.</small>
           </span>
         </a>
+
+        <a href="marketing.html">
+          <span class="dropdown-number marketing-number">007</span>
+          <span class="dropdown-copy">
+            <strong>AI Marketing Showdown</strong>
+            <small>One product brief. Three AI campaign concepts.</small>
+          </span>
+        </a>
       </div>
     </div>
 
@@ -730,14 +819,14 @@
     <div><i>04</i><b>HUMAN-LED</b><small>People stay in control of consequential actions.</small></div>
   </section>
 
-  <!-- SIX EXPERIMENTS -->
+  <!-- SEVEN EXPERIMENTS -->
   <section class="section experiment-map" id="experiment-map">
     <div class="section-head">
       <div>
         <div class="eyebrow">THE AI NEXUS EXPERIMENTS</div>
-        <h2>Six experiments.<br><em>One connected lab.</em></h2>
+        <h2>Seven experiments.<br><em>One connected lab.</em></h2>
       </div>
-      <p>Six experiments explore different parts of artificial intelligence, from multi-model reasoning and agent collaboration to competitive decision-making and creative image generation. Select an experiment to enter its demonstration or documented replay.</p>
+      <p>Seven experiments explore different parts of artificial intelligence, from multi-model reasoning and agent collaboration to competitive decision-making, creative image generation and AI-powered marketing concepts. Select an experiment to enter its demonstration or documented replay.</p>
     </div>
 
     <div class="experiment-cards">
@@ -817,6 +906,19 @@
         <div class="experiment-card-bottom">
           <small>FLUX.1 Schnell · FLUX.2 Klein 4B · FLUX.2 Klein 9B</small>
           <span class="experiment-card-link">Enter the Art Duel ↗</span>
+        </div>
+      </a>
+
+      <a class="experiment-card marketing-card" href="marketing.html">
+        <div class="experiment-card-top">
+          <span class="experiment-card-number">EXPERIMENT 007</span>
+          <span class="tag experimental">EXPERIMENTAL</span>
+        </div>
+        <h3>AI Marketing Showdown</h3>
+        <p>Give three AI image models the same product brief. Compare three independent campaign concepts and see how each model interprets the brand, audience and creative direction.</p>
+        <div class="experiment-card-bottom">
+          <small>FLUX.1 Schnell · FLUX.2 Klein 4B · FLUX.2 Klein 9B</small>
+          <span class="experiment-card-link">Enter Marketing Showdown ↗</span>
         </div>
       </a>
 
@@ -1223,6 +1325,43 @@
         <span>03</span>
         <b style="font-size:clamp(29px,4vw,45px)">9B</b>
         <small>KLEIN</small>
+      </div>
+    </div>
+  </section>
+
+  <!-- EXPERIMENT 007: AI MARKETING SHOWDOWN -->
+  <section class="debate-preview marketing-preview" id="marketing-preview">
+    <div class="debate-preview-copy">
+      <div class="eyebrow" style="color:#79e2be">EXPERIMENT 007 · AI MARKETING CONCEPT GENERATION</div>
+      <h2>Enter the<br><em>AI Marketing Showdown.</em></h2>
+      <p>One product brief. Three AI image models. Give them the same product, audience, offer and creative direction, then compare the campaign concepts they produce. Discover how different models translate one marketing brief into different visual ideas.</p>
+
+      <div class="debate-preview-meta">
+        <span>FLUX.1 SCHNELL</span>
+        <span>FLUX.2 KLEIN 4B</span>
+        <span>FLUX.2 KLEIN 9B</span>
+      </div>
+
+      <a class="debate-launch" href="marketing.html">Enter Marketing Showdown <b>↗</b></a>
+      <small class="debate-preview-note">Uses the existing Cloudflare Workers AI binding. The image models generate artwork; readable campaign text is handled separately in the browser.</small>
+    </div>
+
+    <div class="debate-preview-visual" aria-label="Three AI marketing campaign concepts">
+      <div class="marketing-orb">
+        <span>01</span>
+        <b>FLUX</b>
+        <small>CONCEPT A</small>
+      </div>
+      <div class="debate-vs">VS</div>
+      <div class="marketing-orb">
+        <span>02</span>
+        <b>FLUX</b>
+        <small>CONCEPT B</small>
+      </div>
+      <div class="marketing-orb">
+        <span>03</span>
+        <b>FLUX</b>
+        <small>CONCEPT C</small>
       </div>
     </div>
   </section>
