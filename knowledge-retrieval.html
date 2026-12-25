@@ -1,0 +1,369 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#080b13">
+<meta name="description" content="AI Nexus Experiment 011: a local knowledge retrieval laboratory with document ingestion, passage ranking and source-grounded results.">
+<title>Knowledge Retrieval Lab | AI Nexus</title>
+<style>
+:root{
+  --bg:#080b13;--panel:#111827;--panel2:#151e30;--line:#26344b;
+  --text:#edf2ff;--muted:#9aa9c2;--cyan:#67e8f9;--purple:#b9a5ff;
+  --green:#7ee6b1;--red:#ff8e9b;--radius:18px;
+}
+*{box-sizing:border-box}
+body{
+  margin:0;background:radial-gradient(ellipse at 15% 0%,#17213c 0,transparent 40%),var(--bg);
+  color:var(--text);font-family:Inter,system-ui,Segoe UI,sans-serif;line-height:1.6;
+}
+a{color:var(--cyan);text-decoration:none}
+a:hover{text-decoration:underline}
+header{max-width:1180px;margin:auto;padding:25px 24px 12px}
+.back{font-size:.9rem;color:var(--muted)}
+.eyebrow{color:var(--cyan);font-size:.76rem;font-weight:800;letter-spacing:2px;margin-top:30px}
+h1{font-size:clamp(2.2rem,6vw,4rem);line-height:1.05;letter-spacing:-2px;margin:10px 0}
+.sub{max-width:720px;color:var(--muted);font-size:1.05rem}
+main{max-width:1180px;margin:auto;padding:20px 24px 70px}
+.layout{display:grid;grid-template-columns:360px 1fr;gap:20px;align-items:start}
+.panel{
+ background:linear-gradient(145deg,#141e30,#0f1726);
+ border:1px solid var(--line);border-radius:var(--radius);padding:22px;
+ box-shadow:0 18px 50px #0003;
+}
+.panel h2{font-size:1.15rem;margin:0 0 7px}
+.muted{color:var(--muted);font-size:.9rem}
+textarea,input[type="text"]{
+ width:100%;background:#080f1c;border:1px solid var(--line);border-radius:11px;
+ padding:13px;color:var(--text);font:inherit;outline:none;
+}
+textarea:focus,input:focus{border-color:var(--cyan)}
+textarea{min-height:155px;resize:vertical}
+input[type=file]{width:100%;margin:14px 0;color:var(--muted)}
+button{
+ border:0;border-radius:11px;padding:12px 17px;font-weight:800;
+ background:linear-gradient(100deg,#67e8f9,#a5b4fc);color:#07111c;
+ cursor:pointer;font:inherit;
+}
+button:hover{filter:brightness(1.08)}
+button:disabled{opacity:.4;cursor:not-allowed}
+.secondary{background:#202c42;color:var(--text);border:1px solid var(--line)}
+.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:12px}
+.rule{height:1px;background:var(--line);margin:20px 0}
+.statgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.stat{background:#0a1220;border:1px solid var(--line);padding:12px;border-radius:12px}
+.stat strong{display:block;font-size:1.5rem;color:var(--cyan)}
+.stat span{font-size:.75rem;color:var(--muted)}
+.doclist{display:grid;gap:8px;margin-top:12px}
+.doc{
+ background:#0a1220;border:1px solid var(--line);padding:10px 12px;
+ border-radius:10px;font-size:.83rem;display:flex;justify-content:space-between;gap:10px;
+}
+.doc button{padding:3px 8px;font-size:.75rem}
+.question{display:flex;gap:10px;margin-top:16px}
+.question input{flex:1;min-width:0}
+.status{font-size:.85rem;color:var(--muted);margin-top:12px;min-height:24px}
+.results{display:grid;gap:13px;margin-top:18px}
+.result{
+ background:#0a1220;border:1px solid var(--line);border-radius:13px;padding:16px;
+}
+.resulttop{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.source{color:var(--cyan);font-size:.82rem;font-weight:800}
+.score{color:var(--green);font-size:.8rem}
+.excerpt{color:#d7e0f2;margin:10px 0 0;white-space:pre-wrap;font-size:.92rem}
+.tag{
+ display:inline-block;border:1px solid #33445e;border-radius:30px;
+ padding:3px 9px;color:var(--muted);font-size:.72rem;margin:3px 4px 0 0;
+}
+.empty{
+ padding:35px 20px;text-align:center;border:1px dashed #34445e;
+ border-radius:14px;color:var(--muted);
+}
+.notice{
+ border-left:3px solid var(--purple);padding:11px 14px;background:#17172b;
+ border-radius:0 10px 10px 0;color:#c9c4e9;font-size:.82rem;margin-top:18px;
+}
+footer{max-width:1180px;margin:auto;padding:20px 24px 40px;color:var(--muted);font-size:.8rem}
+@media(max-width:850px){.layout{grid-template-columns:1fr}}
+@media(max-width:560px){.question{flex-direction:column}.statgrid{grid-template-columns:repeat(3,1fr)}}
+</style>
+</head>
+<body>
+<header>
+ <a class="back" href="index.html">← Back to AI Nexus</a>
+ <div class="eyebrow">EXPERIMENT 011 · KNOWLEDGE RETRIEVAL</div>
+ <h1>Give knowledge<br><span style="color:var(--cyan)">a way to be found.</span></h1>
+ <p class="sub">Load documents, ask questions, and retrieve the passages that matter. Explore how a knowledge retrieval system connects a question to its original sources.</p>
+</header>
+
+<main>
+ <div class="layout">
+  <aside class="panel">
+   <h2>01 / Knowledge library</h2>
+   <p class="muted">Add text documents to build your searchable knowledge base.</p>
+   <label class="muted" for="files">Upload TXT or Markdown files</label>
+   <input id="files" type="file" accept=".txt,.md,.markdown,text/plain,text/markdown" multiple>
+   <div class="rule"></div>
+   <label class="muted" for="docname">Document name</label>
+   <input id="docname" type="text" placeholder="e.g. Company handbook">
+   <label class="muted" for="doccontent" style="display:block;margin-top:12px">Paste document content</label>
+   <textarea id="doccontent" placeholder="Paste policies, procedures, notes, product information or any text you want to search..."></textarea>
+   <div class="actions">
+    <button id="addBtn">Add to library</button>
+    <button class="secondary" id="clearInput">Clear</button>
+   </div>
+   <div class="statgrid">
+    <div class="stat"><strong id="docCount">0</strong><span>Documents</span></div>
+    <div class="stat"><strong id="chunkCount">0</strong><span>Passages</span></div>
+    <div class="stat"><strong id="wordCount">0</strong><span>Words</span></div>
+   </div>
+   <div class="rule"></div>
+   <h2>Stored documents</h2>
+   <div id="docList" class="doclist"><p class="muted">Your library is empty.</p></div>
+   <div class="notice">Privacy: documents are processed locally in this browser session. They are not uploaded to an AI provider or stored on a server. Refreshing the page clears the library.</div>
+  </aside>
+
+  <section class="panel">
+   <h2>02 / Ask your knowledge base</h2>
+   <p class="muted">Ask a question. The retrieval engine will rank passages by matching terms and show the original source.</p>
+   <div class="question">
+    <input id="question" type="text" placeholder="e.g. What is the procedure for handling a refund?">
+    <button id="searchBtn" disabled>Retrieve</button>
+   </div>
+   <div class="status" id="status" aria-live="polite">Add at least one document to begin.</div>
+   <div class="rule"></div>
+   <div class="resulttop">
+    <h2>03 / Retrieved evidence</h2>
+    <span class="muted" id="resultCount">No results yet</span>
+   </div>
+   <div id="results" class="results">
+    <div class="empty">Your retrieved passages will appear here, with their document sources.</div>
+   </div>
+   <div class="notice">
+    This experiment demonstrates local, keyword-based retrieval. It does not use semantic embeddings or generate AI answers. The passages shown are the evidence retrieved from your documents, not invented answers.
+   </div>
+  </section>
+ </div>
+</main>
+
+<footer>AI NEXUS · ARTIFICIAL INTELLIGENCE FUSION LAB · EXPERIMENT 011</footer>
+
+<script>
+"use strict";
+
+const documents = [];
+let nextId = 1;
+
+const $ = id => document.getElementById(id);
+
+function tokenize(text){
+ return text.toLowerCase()
+  .replace(/[^a-z0-9\s'-]/g," ")
+  .split(/\s+/)
+  .filter(word => word.length > 1);
+}
+
+function splitIntoChunks(text, size=110, overlap=25){
+ const words = text.trim().split(/\s+/).filter(Boolean);
+ const chunks = [];
+ if(!words.length) return chunks;
+ for(let start=0;start<words.length;start+=size-overlap){
+  const part=words.slice(start,start+size);
+  if(part.length) chunks.push(part.join(" "));
+  if(start+size>=words.length) break;
+ }
+ return chunks;
+}
+
+function addDocument(name, content){
+ const clean=String(content||"").trim();
+ if(!clean) return false;
+ const chunks=splitIntoChunks(clean);
+ documents.push({
+  id:nextId++,
+  name:name||"Untitled document",
+  content:clean,
+  chunks:chunks.map((text,index)=>({
+   text,
+   index:index+1,
+   terms:tokenize(text)
+  }))
+ });
+ renderLibrary();
+ return true;
+}
+
+function renderLibrary(){
+ const list=$("docList");
+ list.innerHTML="";
+ if(!documents.length){
+  list.innerHTML='<p class="muted">Your library is empty.</p>';
+ }else{
+  documents.forEach(doc=>{
+   const item=document.createElement("div");
+   item.className="doc";
+   const name=document.createElement("span");
+   name.textContent=doc.name+" · "+doc.chunks.length+" passages";
+   const remove=document.createElement("button");
+   remove.className="secondary";
+   remove.textContent="Remove";
+   remove.addEventListener("click",()=>{
+    const index=documents.findIndex(d=>d.id===doc.id);
+    if(index>=0) documents.splice(index,1);
+    renderLibrary();
+    $("results").innerHTML='<div class="empty">Document removed. Run another search to refresh your results.</div>';
+    $("resultCount").textContent="No results yet";
+    $("status").textContent="Library updated.";
+   });
+   item.append(name,remove);
+   list.append(item);
+  });
+ }
+ const allChunks=documents.reduce((sum,d)=>sum+d.chunks.length,0);
+ const allWords=documents.reduce((sum,d)=>sum+tokenize(d.content).length,0);
+ $("docCount").textContent=documents.length;
+ $("chunkCount").textContent=allChunks;
+ $("wordCount").textContent=allWords.toLocaleString();
+ $("searchBtn").disabled=documents.length===0;
+}
+
+function scoreChunk(queryTerms, chunk){
+ const unique=[...new Set(queryTerms)];
+ if(!unique.length) return 0;
+ const counts={};
+ chunk.terms.forEach(term=>counts[term]=(counts[term]||0)+1);
+ let score=0;
+ unique.forEach(term=>{
+  if(counts[term]){
+   score+=1+Math.min(counts[term]-1,3)*0.2;
+  }
+ });
+ const coverage=unique.filter(term=>counts[term]).length/unique.length;
+ return score*coverage;
+}
+
+function escapeHTML(value){
+ return String(value).replace(/[&<>"']/g,char=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[char]));
+}
+
+function search(){
+ const question=$("question").value.trim();
+ if(!question){
+  $("status").textContent="Enter a question first.";
+  return;
+ }
+ if(!documents.length){
+  $("status").textContent="Add a document before searching.";
+  return;
+ }
+ const terms=tokenize(question);
+ if(!terms.length){
+  $("status").textContent="Your question needs searchable words.";
+  return;
+ }
+
+ const matches=[];
+ documents.forEach(doc=>{
+  doc.chunks.forEach(chunk=>{
+   const score=scoreChunk(terms,chunk);
+   if(score>0){
+    matches.push({
+     name:doc.name,
+     chunk:chunk.index,
+     text:chunk.text,
+     score,
+     matched:[...new Set(terms)].filter(term=>chunk.terms.includes(term))
+    });
+   }
+  });
+ });
+
+ matches.sort((a,b)=>b.score-a.score);
+ const top=matches.slice(0,8);
+ const results=$("results");
+ results.innerHTML="";
+ $("resultCount").textContent=top.length+" passage"+(top.length===1?"":"s")+" found";
+
+ if(!top.length){
+  results.innerHTML='<div class="empty">No matching passages found. Try different wording or add another document to your library.</div>';
+  $("status").textContent="Search complete. No relevant keyword matches were found.";
+  return;
+ }
+
+ top.forEach((match,index)=>{
+  const card=document.createElement("article");
+  card.className="result";
+
+  const topLine=document.createElement("div");
+  topLine.className="resulttop";
+
+  const source=document.createElement("span");
+  source.className="source";
+  source.textContent="SOURCE "+(index+1)+" · "+match.name;
+
+  const score=document.createElement("span");
+  score.className="score";
+  score.textContent="Match score: "+match.score.toFixed(2);
+
+  topLine.append(source,score);
+
+  const meta=document.createElement("div");
+  meta.innerHTML='<span class="tag">Passage '+match.chunk+'</span>'+
+   match.matched.map(term=>'<span class="tag">'+escapeHTML(term)+'</span>').join("");
+
+  const excerpt=document.createElement("p");
+  excerpt.className="excerpt";
+  excerpt.textContent=match.text;
+
+  card.append(topLine,meta,excerpt);
+  results.append(card);
+ });
+
+ $("status").textContent="Retrieval complete. Ranked "+matches.length+" matching passage(s) from your library.";
+}
+
+$("addBtn").addEventListener("click",()=>{
+ const name=$("docname").value.trim()||"Pasted document "+(documents.length+1);
+ const content=$("doccontent").value;
+ if(!content.trim()){
+  $("status").textContent="Paste some document content first.";
+  return;
+ }
+ addDocument(name,content);
+ $("docname").value="";
+ $("doccontent").value="";
+ $("status").textContent="Document added and split into searchable passages.";
+});
+
+$("clearInput").addEventListener("click",()=>{
+ $("docname").value="";
+ $("doccontent").value="";
+});
+
+$("files").addEventListener("change",async event=>{
+ const files=Array.from(event.target.files||[]);
+ for(const file of files){
+  try{
+   const content=await file.text();
+   if(addDocument(file.name,content)){
+    $("status").textContent="Loaded "+file.name+".";
+   }
+  }catch(error){
+   $("status").textContent="Could not read "+file.name+".";
+  }
+ }
+ event.target.value="";
+});
+
+$("searchBtn").addEventListener("click",search);
+$("question").addEventListener("keydown",event=>{
+ if(event.key==="Enter") search();
+});
+
+renderLibrary();
+</script>
+</body>
+</html>
