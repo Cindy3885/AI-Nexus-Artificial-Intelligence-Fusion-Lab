@@ -748,41 +748,6 @@ The main homepage provides access to all 11 experiments. The four additional exp
 
 ---
 
-# ⚙️ Running the Project
-
-## Requirements
-
-- A modern web browser.
-- GitHub access.
-- Cloudflare account for the deployed Worker environment.
-- Relevant AI provider credentials for experiments that require live model access.
-
-## Clone the repository
-
-```bash
-git clone https://github.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab.git
-```
-
-Enter the project directory:
-
-```bash
-cd AI-Nexus-Artificial-Intelligence-Fusion-Lab
-```
-
-Open `index.html` in a browser or use a local static development server.
-
-## Backend configuration
-
-Experiments that rely on Cloudflare Worker API routes require the backend environment and configured provider secrets.
-
-API credentials should be stored using server-side secret management.
-
-Never place API keys in public frontend JavaScript or commit them to the repository.
-
-Opening the frontend locally does not reproduce every deployed API capability.
-
----
-
 # 🎯 Development Principles
 
 AI Nexus follows an evidence-led, practical approach to AI development.
@@ -801,6 +766,110 @@ AI Nexus follows an evidence-led, practical approach to AI development.
 The intention is to demonstrate what has actually been built, how it works and what has been learned along the way.
 
 ---
+
+
+---
+
+# 📸 AI Nexus | Experiment Screenshots
+
+The following screenshots provide a visual overview of the interactive experiments and practical demonstrations developed within AI Nexus.
+
+## 001 | AI Council
+
+![AI Council 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/counsel1.png)
+
+![AI Council 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/counsel2.png)
+
+## 002 | Agentic AI Collaboration
+
+![Agentic Collaboration 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/002colab1.png)
+
+![Agentic Collaboration 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/002colab2.png)
+
+![Agentic Collaboration 3](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/002colab3.png)
+
+![Agentic Collaboration 4](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/002colab4.png)
+
+![Agentic Collaboration 5](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/002colab5.png)
+
+![Agentic Collaboration 6](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/002colab6.png)
+
+## 003 | The Oracle Room
+
+![Oracle Room 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/oracle1.png)
+
+![Oracle Room 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/oracle2.png)
+
+![Oracle Room 3](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/oracle3.png)
+
+## 004 | AI Debate Chamber
+
+![AI Debate Chamber 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/debate1.png)
+
+![AI Debate Chamber 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/debate2.png)
+
+![AI Debate Chamber 3](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/debate3.png)
+
+## 005 | AI Agent Arena
+
+![AI Agent Arena 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/game_arena1.png)
+
+![AI Agent Arena 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/game_arena2.png)
+
+## 006 | AI Art Duel
+
+![AI Art Duel 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/art_dual1.png)
+
+![AI Art Duel 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/art_dual2.png)
+
+## 007 | AI Marketing Showdown
+
+![AI Marketing Showdown 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/marketing1.png)
+
+![AI Marketing Showdown 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/marketing2.png)
+
+![AI Marketing Showdown 3](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/marketing3.png)
+
+## 008 | Automation Studio
+
+![Automation Studio 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/008.png)
+
+![Automation Studio 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/008_2.png)
+
+![Automation Studio 3](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/008_3.png)
+
+## 009 | AI Data Intelligence Lab
+
+![Data Intelligence Lab 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/009.png)
+
+![Data Intelligence Lab 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/009_2.png)
+
+![Data Intelligence Lab 3](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/009_3.png)
+
+![Data Intelligence Lab 4](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/009_4.png)
+
+![Data Intelligence Lab 5](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/009_5.png)
+
+## 010 | Model Evaluation Lab
+
+![Model Evaluation Lab 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/010.png)
+
+![Model Evaluation Lab 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/010_2.png)
+
+![Model Evaluation Lab 3](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/010_3.png)
+
+![Model Evaluation Lab 4](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/010_4.png)
+
+![Model Evaluation Lab 5](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/010_5.png)
+
+## 011 | Knowledge Retrieval Lab
+
+![Knowledge Retrieval Lab 1](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/011.png)
+
+![Knowledge Retrieval Lab 2](https://raw.githubusercontent.com/Cindy3885/AI-Nexus-Artificial-Intelligence-Fusion-Lab/main/011_2.png)
+
+---
+
 
 # 🔭 Future Exploration
 
